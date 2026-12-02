@@ -15,7 +15,7 @@ export default function MemberFormPage() {
   const [photoPreview, setPhotoPreview] = useState('');
   const [families, setFamilies] = useState([]);
   const [roles, setRoles] = useState([]);
-  const [membership, setMembership] = useState({ family_id: '', role_id: '', joined_on: new Date().toISOString().slice(0, 10) });
+  const [membership, setMembership] = useState({ family_id: '', role_id: '' });
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -79,7 +79,7 @@ export default function MemberFormPage() {
           ...form,
           server_ids: ids,
           membership:
-            membership.family_id && membership.joined_on
+            membership.family_id
               ? { ...membership, role_id: membership.role_id || null }
               : null,
         };
@@ -197,16 +197,6 @@ export default function MemberFormPage() {
                     <option key={role.id} value={role.id}>{role.name}</option>
                   ))}
                 </select>
-              </div>
-              <div className="form-field">
-                <label htmlFor="joined_on">Data de entrada</label>
-                <input
-                  id="joined_on"
-                  type="date"
-                  value={membership.joined_on}
-                  onChange={(event) => setMembership({ ...membership, joined_on: event.target.value })}
-                  disabled={!membership.family_id}
-                />
               </div>
             </div>
           </div>

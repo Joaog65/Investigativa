@@ -58,7 +58,7 @@ router.get('/search', (request, response) => {
 
   const products = db
     .prepare(`
-      SELECT p.id, p.name, p.price, p.photo_path, p.category,
+      SELECT p.id, p.name, p.price_street, p.price_partner, p.photo_path, p.category,
         f.name AS family_name, f.id AS family_id
       FROM family_products p
       JOIN families f ON f.id = p.family_id

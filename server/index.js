@@ -12,6 +12,7 @@ import membersRouter from './routes/members.js';
 import rolesRouter from './routes/roles.js';
 import relationsRouter from './routes/relations.js';
 import productsRouter from './routes/products.js';
+import vehiclesRouter from './routes/vehicles.js';
 import investigationsRouter from './routes/investigations.js';
 import miscRouter from './routes/misc.js';
 
@@ -40,6 +41,7 @@ app.use('/api/members', membersRouter);
 app.use('/api/roles', rolesRouter);
 app.use('/api/relations', relationsRouter);
 app.use('/api/products', productsRouter);
+app.use('/api/vehicles', vehiclesRouter);
 app.use('/api/investigations', investigationsRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api', miscRouter);

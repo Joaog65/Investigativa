@@ -72,7 +72,6 @@ export default function MembersPage() {
                 <th>Família atual</th>
                 <th>Cargo</th>
                 <th>IDs</th>
-                <th>Entrada</th>
               </tr>
             </thead>
             <tbody>
@@ -102,7 +101,6 @@ export default function MembersPage() {
                   </td>
                   <td>{member.current_role_name || '—'}</td>
                   <td className="mono">{member.server_ids || '—'}</td>
-                  <td className="mono">{member.current_joined_on ? member.current_joined_on.split(' ')[0].split('-').reverse().join('/') : '—'}</td>
                 </tr>
               ))}
             </tbody>

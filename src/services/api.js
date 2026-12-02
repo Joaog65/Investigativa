@@ -126,6 +126,17 @@ export const uploadProductPhoto = (id, file) => {
   return request(`/products/${id}/photo`, { method: 'POST', body: formData });
 };
 
+// ===== Carros por família =====
+export const fetchVehicles = (filters = {}) => request(`/vehicles${buildQueryString(filters)}`);
+export const createVehicle = (payload) => request('/vehicles', { method: 'POST', body: JSON.stringify(payload) });
+export const updateVehicle = (id, payload) => request(`/vehicles/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+export const deleteVehicle = (id) => request(`/vehicles/${id}`, { method: 'DELETE' });
+export const uploadVehiclePhoto = (id, file) => {
+  const formData = new FormData();
+  formData.append('photo', file);
+  return request(`/vehicles/${id}/photo`, { method: 'POST', body: formData });
+};
+
 // ===== Fotos de localização/QG da família =====
 export const uploadFamilyPhotos = (id, files, category) => {
   const formData = new FormData();

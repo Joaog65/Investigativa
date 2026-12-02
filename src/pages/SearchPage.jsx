@@ -130,7 +130,8 @@ export default function SearchPage() {
                     )}
                     <div>
                       <strong>{product.name}</strong>
-                      {product.price && <span className="mono" style={{ color: 'var(--accent-hover)' }}> · R$ {product.price}</span>}
+                      {product.price_street && <span className="mono" style={{ color: 'var(--accent-hover)' }}> · Pista R$ {product.price_street}</span>}
+                      {product.price_partner && <span className="mono" style={{ color: 'var(--text-secondary)' }}> · Parceria R$ {product.price_partner}</span>}
                       <div style={{ color: 'var(--text-secondary)', fontSize: 12.5 }}>◈ {product.family_name}</div>
                     </div>
                   </Link>

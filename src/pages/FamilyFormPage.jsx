@@ -12,7 +12,6 @@ export default function FamilyFormPage() {
   const [form, setForm] = useState({
     name: '',
     description: '',
-    founded_on: '',
     territory: '',
     status: 'ativa',
     observations: '',
@@ -42,7 +41,6 @@ export default function FamilyFormPage() {
         setForm({
           name: family.name || '',
           description: family.description || '',
-          founded_on: family.founded_on || '',
           territory: family.territory || '',
           status: family.status === 'dissolvida' ? 'inativa' : family.status,
           observations: family.observations || '',
@@ -136,11 +134,6 @@ export default function FamilyFormPage() {
             <div className="form-field">
               <label htmlFor="territory">Território / área de atuação</label>
               <input id="territory" value={form.territory} onChange={updateField('territory')} placeholder="Ex.: Zona sul" />
-            </div>
-
-            <div className="form-field">
-              <label htmlFor="founded_on">Data de criação</label>
-              <input id="founded_on" type="date" value={form.founded_on} onChange={updateField('founded_on')} />
             </div>
 
             <div className="form-field">

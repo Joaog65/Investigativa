@@ -168,12 +168,25 @@ const SCHEMA = `
     photo_path TEXT,
     description TEXT,
     category TEXT,
-    price TEXT,
+    price_street TEXT,
+    price_partner TEXT,
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE INDEX IF NOT EXISTS idx_family_products_family ON family_products(family_id);
+
+  CREATE TABLE IF NOT EXISTS family_vehicles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    family_id INTEGER NOT NULL REFERENCES families(id),
+    plate TEXT NOT NULL,
+    photo_path TEXT,
+    owner_member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_family_vehicles_family ON family_vehicles(family_id);
 
   CREATE TABLE IF NOT EXISTS investigations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -218,6 +231,10 @@ function tableExists(name) {
 
 function getMeta(key) {
   return db.prepare('SELECT value FROM app_meta WHERE key = ?').get(key)?.value ?? null;
+}
+
+function columnExists(table, column) {
+  return db.prepare(`PRAGMA table_info(${table})`).all().some((col) => col.name === column);
 }
 
 function setMeta(key, value) {
@@ -376,6 +393,15 @@ export function initializeDatabase() {
   ensureColumn('families', 'coordinates', 'TEXT');
   ensureColumn('families', 'location_notes', 'TEXT');
   ensureColumn('family_products', 'photo_path', 'TEXT');
+  ensureColumn('family_products', 'price_street', 'TEXT');
+  ensureColumn('family_products', 'price_partner', 'TEXT');
+
+  // Migração: catálogo antigo tinha um único campo "price"
+  if (columnExists('family_products', 'price')) {
+    db.prepare(
+      'UPDATE family_products SET price_street = price WHERE price_street IS NULL AND price IS NOT NULL'
+    ).run();
+  }
 
   // Usuário administrador inicial
   const usersCount = db.prepare('SELECT COUNT(*) AS total FROM users').get();

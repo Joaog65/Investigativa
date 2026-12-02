@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   fetchFamily, archiveFamily, restoreFamily,
   fetchProducts, createProduct, updateProduct, deleteProduct, uploadProductPhoto,
+  fetchVehicles, createVehicle, updateVehicle, deleteVehicle, uploadVehiclePhoto,
   uploadFamilyPhotos, deleteFamilyPhoto,
   fetchInvestigations,
 } from '../services/api';
@@ -15,7 +16,10 @@ const TABS = [
   ['overview', 'Visão geral'],
   ['members', 'Membros'],
   ['hierarchy', 'Hierarquia'],
-  ['products', 'Produtos'],
+  ['products', 'Catálogo'],
+  ['prices_street', 'Preço de pista'],
+  ['prices_partner', 'Preço de parceria'],
+  ['vehicles', 'Carros'],
   ['relations', 'Alianças e rivalidades'],
   ['location', 'Localização e QG'],
   ['investigations', 'Investigações'],
@@ -47,6 +51,7 @@ export default function FamilyDetailPage() {
 
   const [family, setFamily] = useState(null);
   const [products, setProducts] = useState([]);
+  const [vehicles, setVehicles] = useState([]);
   const [investigations, setInvestigations] = useState([]);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('overview');
@@ -57,9 +62,14 @@ export default function FamilyDetailPage() {
   const [archiveReason, setArchiveReason] = useState('');
 
   // Produtos
-  const [productModal, setProductModal] = useState(null); // {id?, name, description, category, price}
+  const [productModal, setProductModal] = useState(null); // {id?, name, description, category, price_street, price_partner}
   const [productPhoto, setProductPhoto] = useState(null);
   const [productDeleteTarget, setProductDeleteTarget] = useState(null);
+
+  // Carros
+  const [vehicleModal, setVehicleModal] = useState(null); // {id?, plate, owner_member_id}
+  const [vehiclePhoto, setVehiclePhoto] = useState(null);
+  const [vehicleDeleteTarget, setVehicleDeleteTarget] = useState(null);
 
   // Fotos localização/QG
   const [photoCategory, setPhotoCategory] = useState('localizacao');
@@ -68,6 +78,7 @@ export default function FamilyDetailPage() {
   const load = () => {
     fetchFamily(id).then(setFamily).catch((err) => setError(err.message));
     fetchProducts({ family: id }).then(setProducts).catch(() => {});
+    fetchVehicles({ family: id }).then(setVehicles).catch(() => {});
     fetchInvestigations({ family: id, sort: 'recent' }).then(setInvestigations).catch(() => {});
   };
 
@@ -142,6 +153,37 @@ export default function FamilyDetailPage() {
     }
   };
 
+  const handleSaveVehicle = async () => {
+    try {
+      let vehicleId;
+      if (vehicleModal.id) {
+        await updateVehicle(vehicleModal.id, vehicleModal);
+        vehicleId = vehicleModal.id;
+      } else {
+        const created = await createVehicle({ ...vehicleModal, family_id: Number(id) });
+        vehicleId = created.id;
+      }
+      if (vehiclePhoto) await uploadVehiclePhoto(vehicleId, vehiclePhoto);
+      notifySuccess(vehicleModal.id ? 'Carro atualizado.' : 'Carro cadastrado.');
+      setVehicleModal(null);
+      setVehiclePhoto(null);
+      load();
+    } catch (err) {
+      notifyError(err.message);
+    }
+  };
+
+  const handleDeleteVehicle = async () => {
+    try {
+      await deleteVehicle(vehicleDeleteTarget.id);
+      notifySuccess('Carro excluído.');
+      setVehicleDeleteTarget(null);
+      load();
+    } catch (err) {
+      notifyError(err.message);
+    }
+  };
+
   const handleUploadPhotos = async (event) => {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
@@ -192,7 +234,6 @@ export default function FamilyDetailPage() {
           <div className="detail-hero__meta">
             {family.territory && <span>⌖ {family.territory}</span>}
             {family.location_name && <span>⌂ {family.location_name}</span>}
-            {family.founded_on && <span>criada em {formatDate(family.founded_on)}</span>}
           </div>
           {family.description && (
             <p style={{ color: 'var(--text-secondary)', fontSize: 13.5, marginTop: 10, marginBottom: 0 }}>
@@ -275,7 +316,7 @@ export default function FamilyDetailPage() {
           <div className="table-wrap" style={{ border: 'none' }}>
             <table>
               <thead>
-                <tr><th>Membro</th><th>Entrada</th><th></th></tr>
+                <tr><th>Membro</th><th>Cargo</th></tr>
               </thead>
               <tbody>
                 {family.active_members.map((member) => (
@@ -291,7 +332,6 @@ export default function FamilyDetailPage() {
                         {member.full_name && <span style={{ color: 'var(--text-muted)' }}>{member.full_name}</span>}
                       </Link>
                     </td>
-                    <td className="mono">{formatDate(member.joined_on)}</td>
                     <td>{member.role_name || ''}</td>
                   </tr>
                 ))}
@@ -316,9 +356,6 @@ export default function FamilyDetailPage() {
                     </Link>
                   </td>
                   <td style={{ color: 'var(--text-muted)' }}>{member.role_name || '—'}</td>
-                  <td className="mono">
-                    {formatDate(member.joined_on)} → {formatDate(member.left_on)}
-                  </td>
                   <td>
                     {member.leave_reason === 'expulso' && <span className="badge badge--expulso">Expulso</span>}
                     {member.leave_reason === 'saiu' && <span className="badge badge--neutralidade">Saiu</span>}
@@ -366,7 +403,7 @@ export default function FamilyDetailPage() {
           <button
             className="button button--sm button--primary"
             onClick={() => {
-              setProductModal({ id: null, name: '', description: '', category: '', price: '' });
+              setProductModal({ id: null, name: '', description: '', category: '', price_street: '', price_partner: '' });
               setProductPhoto(null);
             }}
           >
@@ -386,7 +423,12 @@ export default function FamilyDetailPage() {
               </div>
               <div className="product-card__body">
                 <div className="product-card__name">{product.name}</div>
-                {product.price && <div className="product-card__price">R$ {product.price}</div>}
+                {product.price_street && <div className="product-card__price">Pista: R$ {product.price_street}</div>}
+                {product.price_partner && (
+                  <div className="product-card__price" style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+                    Parceria: R$ {product.price_partner}
+                  </div>
+                )}
                 {product.category && <div className="product-card__meta">{product.category}</div>}
                 {product.description && <div className="product-card__desc">{product.description}</div>}
               </div>
@@ -400,7 +442,8 @@ export default function FamilyDetailPage() {
                         name: product.name,
                         description: product.description || '',
                         category: product.category || '',
-                        price: product.price || '',
+                        price_street: product.price_street || '',
+                        price_partner: product.price_partner || '',
                       });
                       setProductPhoto(null);
                     }}
@@ -417,6 +460,131 @@ export default function FamilyDetailPage() {
         </div>
       ) : (
         <EmptyHint>Nenhum produto cadastrado para esta família.</EmptyHint>
+      )}
+    </div>
+  );
+
+  const renderPriceTable = (priceKey, label) => {
+    const priced = products.filter((product) => product[priceKey]);
+    return (
+      <div className="panel">
+        <div className="panel__title">
+          <span>{label} ({priced.length})</span>
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>Tabela de preços desta família</span>
+        </div>
+        {priced.length ? (
+          <div className="table-wrap" style={{ border: 'none' }}>
+            <table>
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Categoria</th>
+                  <th>{label}</th>
+                  {!isArchived && <th />}
+                </tr>
+              </thead>
+              <tbody>
+                {priced.map((product) => (
+                  <tr key={product.id}>
+                    <td><strong>{product.name}</strong></td>
+                    <td>{product.category || '—'}</td>
+                    <td className="mono">R$ {product[priceKey]}</td>
+                    {!isArchived && (
+                      <td style={{ textAlign: 'right' }}>
+                        <button
+                          className="button button--sm"
+                          onClick={() => {
+                            setProductModal({
+                              id: product.id,
+                              name: product.name,
+                              description: product.description || '',
+                              category: product.category || '',
+                              price_street: product.price_street || '',
+                              price_partner: product.price_partner || '',
+                            });
+                            setProductPhoto(null);
+                          }}
+                        >
+                          Editar
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyHint>
+            Nenhum produto com {label.toLowerCase()} cadastrado. Abra a aba Catálogo, edite um produto e preencha este valor.
+          </EmptyHint>
+        )}
+      </div>
+    );
+  };
+
+  const renderVehicles = (
+    <div className="panel">
+      <div className="panel__title">
+        <span>Carros da família ({vehicles.length})</span>
+        {!isArchived && (
+          <button
+            className="button button--sm button--primary"
+            onClick={() => {
+              setVehicleModal({ id: null, plate: '', owner_member_id: '' });
+              setVehiclePhoto(null);
+            }}
+          >
+            + Novo carro
+          </button>
+        )}
+      </div>
+      {vehicles.length ? (
+        <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
+          {vehicles.map((vehicle) => (
+            <div className="product-card" key={vehicle.id}>
+              <div
+                className="product-card__photo"
+                onClick={() => vehicle.photo_path && window.open(vehicle.photo_path, '_blank')}
+              >
+                {vehicle.photo_path ? <img src={vehicle.photo_path} alt={vehicle.plate} /> : '▧'}
+              </div>
+              <div className="product-card__body">
+                <div className="product-card__name mono">{vehicle.plate}</div>
+                <div className="product-card__meta">
+                  Dono:{' '}
+                  {vehicle.owner_member_id ? (
+                    <Link to={`/membros/${vehicle.owner_member_id}`}>{vehicle.owner_nickname}</Link>
+                  ) : (
+                    'não identificado'
+                  )}
+                </div>
+              </div>
+              {!isArchived && (
+                <div className="product-card__actions">
+                  <button
+                    className="button button--sm"
+                    onClick={() => {
+                      setVehicleModal({
+                        id: vehicle.id,
+                        plate: vehicle.plate,
+                        owner_member_id: vehicle.owner_member_id || '',
+                      });
+                      setVehiclePhoto(null);
+                    }}
+                  >
+                    Editar
+                  </button>
+                  <button className="button button--sm button--danger" onClick={() => setVehicleDeleteTarget(vehicle)}>
+                    Excluir
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <EmptyHint>Nenhum carro cadastrado para esta família.</EmptyHint>
       )}
     </div>
   );
@@ -610,6 +778,9 @@ export default function FamilyDetailPage() {
     members: renderMembers,
     hierarchy: renderHierarchy,
     products: renderProducts,
+    prices_street: renderPriceTable('price_street', 'Preço de pista'),
+    prices_partner: renderPriceTable('price_partner', 'Preço de parceria'),
+    vehicles: renderVehicles,
     relations: renderRelations,
     location: renderLocation,
     investigations: renderInvestigations,
@@ -691,11 +862,19 @@ export default function FamilyDetailPage() {
               </div>
               <div className="form-grid">
                 <div className="form-field">
-                  <label>Preço (R$)</label>
+                  <label>Preço de pista (R$)</label>
                   <input
-                    value={productModal.price}
-                    onChange={(event) => setProductModal({ ...productModal, price: event.target.value })}
+                    value={productModal.price_street}
+                    onChange={(event) => setProductModal({ ...productModal, price_street: event.target.value })}
                     placeholder="Ex.: 50.000"
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Preço de parceria (R$)</label>
+                  <input
+                    value={productModal.price_partner}
+                    onChange={(event) => setProductModal({ ...productModal, price_partner: event.target.value })}
+                    placeholder="Ex.: 35.000"
                   />
                 </div>
                 <div className="form-field">
@@ -749,6 +928,73 @@ export default function FamilyDetailPage() {
         confirmLabel="Excluir"
         onConfirm={handleDeleteProduct}
         onCancel={() => setProductDeleteTarget(null)}
+      />
+
+      <ConfirmModal
+        open={Boolean(vehicleModal)}
+        title={vehicleModal?.id ? `Editar carro: ${vehicleModal.plate}` : 'Novo carro'}
+        message={
+          vehicleModal && (
+            <>
+              <div className="form-grid">
+                <div className="form-field">
+                  <label>Placa *</label>
+                  <input
+                    className="mono"
+                    value={vehicleModal.plate}
+                    onChange={(event) => setVehicleModal({ ...vehicleModal, plate: event.target.value.toUpperCase() })}
+                    placeholder="Ex.: ABC1D23"
+                  />
+                </div>
+                <div className="form-field">
+                  <label>Dono (membro da família)</label>
+                  <select
+                    value={vehicleModal.owner_member_id}
+                    onChange={(event) => setVehicleModal({ ...vehicleModal, owner_member_id: event.target.value })}
+                  >
+                    <option value="">— Não identificado —</option>
+                    {family.active_members.map((member) => (
+                      <option key={member.member_id} value={member.member_id}>
+                        {member.nickname}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="form-field" style={{ marginTop: 10 }}>
+                <label>Foto do carro</label>
+                <label className="upload-box">
+                  {vehiclePhoto ? <img src={URL.createObjectURL(vehiclePhoto)} alt="Prévia" /> : null}
+                  <div>{vehiclePhoto ? 'Trocar foto' : 'Clique para enviar (JPG, PNG, WEBP)'}</div>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(event) => setVehiclePhoto(event.target.files?.[0] || null)}
+                    style={{ display: 'none' }}
+                  />
+                </label>
+              </div>
+            </>
+          )
+        }
+        confirmLabel={vehicleModal?.id ? 'Salvar' : 'Cadastrar'}
+        confirmTone="primary"
+        onConfirm={handleSaveVehicle}
+        onCancel={() => { setVehicleModal(null); setVehiclePhoto(null); }}
+      />
+
+      <ConfirmModal
+        open={Boolean(vehicleDeleteTarget)}
+        title="Excluir carro"
+        message={
+          <p>
+            Excluir o carro de placa <strong className="mono">{vehicleDeleteTarget?.plate}</strong> de{' '}
+            <strong>{family.name}</strong>? Essa ação registra quem realizou a exclusão.
+          </p>
+        }
+        confirmLabel="Excluir"
+        onConfirm={handleDeleteVehicle}
+        onCancel={() => setVehicleDeleteTarget(null)}
       />
     </>
   );

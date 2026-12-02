@@ -52,15 +52,16 @@ router.post('/', (request, response) => {
 
   const result = db
     .prepare(`
-      INSERT INTO family_products (family_id, name, description, category, price, created_by)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO family_products (family_id, name, description, category, price_street, price_partner, created_by)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
     `)
     .run(
       familyId,
       name,
       String(request.body?.description || '').trim() || null,
       String(request.body?.category || '').trim() || null,
-      String(request.body?.price || '').trim() || null,
+      String(request.body?.price_street || '').trim() || null,
+      String(request.body?.price_partner || '').trim() || null,
       request.user.id
     );
 
@@ -85,14 +86,18 @@ router.put('/:id', (request, response) => {
   const category = request.body?.category !== undefined
     ? String(request.body.category).trim() || null
     : product.category;
-  const price = request.body?.price !== undefined
-    ? String(request.body.price).trim() || null
-    : product.price;
+  const price_street = request.body?.price_street !== undefined
+    ? String(request.body.price_street).trim() || null
+    : product.price_street;
+  const price_partner = request.body?.price_partner !== undefined
+    ? String(request.body.price_partner).trim() || null
+    : product.price_partner;
 
   db.prepare(`
-    UPDATE family_products SET name = ?, description = ?, category = ?, price = ?, updated_at = datetime('now')
+    UPDATE family_products SET name = ?, description = ?, category = ?,
+      price_street = ?, price_partner = ?, updated_at = datetime('now')
     WHERE id = ?
-  `).run(name, description, category, price, productId);
+  `).run(name, description, category, price_street, price_partner, productId);
 
   logAudit(request.user.id, 'update', 'product', productId, name, `Família: ${product.family_name}`);
   return response.json({ ok: true });

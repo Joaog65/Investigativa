@@ -137,11 +137,7 @@ router.post('/', (request, response) => {
   const membership = request.body?.membership;
   const familyId = sanitizeId(membership?.family_id);
   const roleId = sanitizeId(membership?.role_id);
-  const joinedOn = String(membership?.joined_on || '').trim() || null;
-
-  if (familyId && !joinedOn) {
-    return response.status(400).json({ message: 'Informe a data de entrada do vínculo.' });
-  }
+  const joinedOn = String(membership?.joined_on || '').trim() || new Date().toISOString().slice(0, 10);
 
   const create = db.transaction(() => {
     const result = db
@@ -252,8 +248,7 @@ router.post('/:id/memberships', (request, response) => {
   if (!family) return response.status(404).json({ message: 'Família não encontrada.' });
 
   const roleId = sanitizeId(request.body?.role_id);
-  const joinedOn = String(request.body?.joined_on || '').trim();
-  if (!joinedOn) return response.status(400).json({ message: 'Informe a data de entrada.' });
+  const joinedOn = String(request.body?.joined_on || '').trim() || new Date().toISOString().slice(0, 10);
 
   const active = db
     .prepare('SELECT id FROM family_memberships WHERE member_id = ? AND left_on IS NULL AND family_id != ?')
@@ -278,7 +273,7 @@ router.post('/:id/memberships', (request, response) => {
     'membership',
     result.lastInsertRowid,
     member.nickname,
-    `Vínculo com ${family.name} (entrada em ${joinedOn}).`
+    `Vínculo com ${family.name}.`
   );
 
   return response.status(201).json({ id: result.lastInsertRowid });

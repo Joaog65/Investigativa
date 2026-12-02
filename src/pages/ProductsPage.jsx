@@ -72,7 +72,12 @@ export default function ProductsPage() {
               </div>
               <div className="product-card__body">
                 <div className="product-card__name">{product.name}</div>
-                {product.price && <div className="product-card__price">R$ {product.price}</div>}
+                {product.price_street && <div className="product-card__price">Pista: R$ {product.price_street}</div>}
+                {product.price_partner && (
+                  <div className="product-card__price" style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
+                    Parceria: R$ {product.price_partner}
+                  </div>
+                )}
                 <Link
                   to={`/familias/${product.family_id}`}
                   className="product-card__meta"

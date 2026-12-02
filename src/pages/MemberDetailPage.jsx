@@ -152,10 +152,9 @@ export default function MemberDetailPage() {
                     {' · '}{membership.role_name || 'sem cargo'}
                   </div>
                   <div className="timeline-item__meta">
-                    Entrada {formatDate(membership.joined_on)}
                     {membership.left_on
-                      ? ` · Saída ${formatDate(membership.left_on)}${membership.leave_reason ? ` (${REASON_LABELS[membership.leave_reason]})` : ''}`
-                      : ' · vínculo ativo'}
+                      ? `Encerrado em ${formatDate(membership.left_on)}${membership.leave_reason ? ` (${REASON_LABELS[membership.leave_reason]})` : ''}`
+                      : 'Vínculo ativo'}
                   </div>
                   <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
                     {!membership.left_on && !isArchived && (
