@@ -12,6 +12,11 @@ Documentação do produto: [`PRD.md`](PRD.md)
 - **Uploads:** Multer (JPG/PNG/WEBP, até 5 MB)
 - **Autenticação:** bcrypt + JWT em cookie httpOnly
 
+## Requisitos
+
+- **Node.js 22+** (veja `.nvmrc`; `engines` no `package.json`)
+- npm 10+
+
 ## Como rodar (desenvolvimento)
 
 ```bash
