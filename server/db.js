@@ -36,6 +36,11 @@ export function normalizeSearchTerm(term) {
 }
 
 const SCHEMA = `
+  CREATE TABLE IF NOT EXISTS app_meta (
+    key TEXT PRIMARY KEY,
+    value TEXT
+  );
+
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
@@ -203,6 +208,24 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_inv_notes_investigation ON investigation_notes(investigation_id);
 `;
 
+const LEGACY_MIGRATION_KEY = 'legacy_v1_imported';
+
+function tableExists(name) {
+  return Boolean(
+    db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name)
+  );
+}
+
+function getMeta(key) {
+  return db.prepare('SELECT value FROM app_meta WHERE key = ?').get(key)?.value ?? null;
+}
+
+function setMeta(key, value) {
+  db.prepare(
+    'INSERT INTO app_meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+  ).run(key, String(value));
+}
+
 /** Adiciona uma coluna a uma tabela se ela ainda não existir (migration segura). */
 function ensureColumn(table, column, definition) {
   const columns = db.prepare(`PRAGMA table_info(${table})`).all();
@@ -235,6 +258,17 @@ function mapLegacyRole(title = '') {
 }
 
 function migrateLegacyOrganizations(adminUserId) {
+  // A migração v1 -> v2 roda uma única vez na vida do banco.
+  // Sem essa marca, apagar todas as famílias faria o sistema reimportar o legado.
+  if (getMeta(LEGACY_MIGRATION_KEY)) {
+    return;
+  }
+
+  if (!tableExists('organizations') || !tableExists('hierarchy_positions')) {
+    setMeta(LEGACY_MIGRATION_KEY, 'sem-dados-legados');
+    return;
+  }
+
   const legacyCount = db
     .prepare('SELECT COUNT(*) AS total FROM organizations')
     .get();
@@ -242,6 +276,7 @@ function migrateLegacyOrganizations(adminUserId) {
   const familiesCount = db.prepare('SELECT COUNT(*) AS total FROM families').get();
 
   if (!legacyCount.total || familiesCount.total) {
+    setMeta(LEGACY_MIGRATION_KEY, 'nada-a-migrar');
     return;
   }
 
@@ -317,6 +352,8 @@ function migrateLegacyOrganizations(adminUserId) {
   });
 
   migrate();
+
+  setMeta(LEGACY_MIGRATION_KEY, new Date().toISOString());
 
   logAudit(null, 'migrate', 'system', null, 'Migração do protótipo v1.0', `${legacy.length} organizações convertidas em famílias.`);
 }
