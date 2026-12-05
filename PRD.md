@@ -22,10 +22,10 @@ A plataforma é usada por uma **equipe pequena de investigadores com acesso tota
 Existe um protótipo funcional (v1.0) neste repositório:
 
 - **Front-end:** React 18 + Vite + React Router (`src/`)
-- **Back-end:** Express + better-sqlite3 + Multer (`server/`)
+- **Back-end:** Express + PostgreSQL (`pg`) + Multer (`server/`)
 - **Funcionalidades existentes:** cadastro/edição de organizações, upload de logotipo, listagem em cards, sidebar de navegação.
 
-**Decisão:** o PRD considera esse código como ponto de partida. A arquitetura (React + Express + SQLite) é mantida e expandida com os novos módulos, dados e padrões descritos neste documento.
+**Decisão atual:** a arquitetura usa React, Express e PostgreSQL. As referências à migração do protótipo v1.0 abaixo descrevem o plano original; a importação do banco SQLite anterior não é automática.
 
 ### 1.2 Problema que o sistema resolve
 
@@ -149,7 +149,7 @@ A Investigativa centraliza essas informações em um sistema único, relacionado
 |---|---|
 | RNF-01 | **Desempenho:** páginas principais carregam < 1s em rede local; buscas < 500ms com até ~5.000 registros. |
 | RNF-02 | **Segurança:** bcrypt nas senhas; sessões com expiração; uploads com validação de tipo e tamanho (máx. 5 MB por imagem); rate limit no login; headers básicos de segurança. |
-| RNF-03 | **Disponibilidade/backup:** o banco SQLite é um único arquivo versionável; rotina de backup (cópia agendada do arquivo + pasta de uploads) executada pelo administrador ou script. |
+| RNF-03 | **Disponibilidade/backup:** rotina de backup do PostgreSQL (`pg_dump`) e da pasta de uploads executada pelo administrador ou script. |
 | RNF-04 | **Portabilidade:** nada em execução local pode impedir a migração para VPS — configuração por variáveis de ambiente (porta, segredo de sessão, caminho de dados), sem valores fixos em código. |
 | RNF-05 | **Responsividade:** layout funcional em desktop e mobile (o uso durante o jogo tende a ocorrer em telas secundárias/celulares). |
 | RNF-06 | **Usabilidade:** operações frequentes (buscar, abrir perfil) em no máximo 2 cliques a partir de qualquer página. |
@@ -297,7 +297,7 @@ Rotas de detalhe
 
 ## 8. Estrutura do Banco de Dados
 
-SQLite (better-sqlite3). Tabelas no padrão snake_case, chaves estrangeiras ativas, `archived_at` para soft delete.
+PostgreSQL (`pg`). Tabelas no padrão snake_case, chaves estrangeiras ativas, `archived_at` para soft delete.
 
 ```sql
 -- ===== Acesso e auditoria =====
@@ -525,7 +525,7 @@ attachments *──1 (families | members | relations)  [polimórfico]
 - Catálogo de produtos (nome, foto, categoria, família responsável, valor, disponibilidade, observações) integrado às páginas de família e à busca.
 - Módulo de investigações: título, descrição, organização relacionada, pessoas envolvidas, responsável, evidências/arquivos, anotações cronológicas, status (aberta, em andamento, encerrada).
 - **Mapa gráfico de relações**: grafo interativo (famílias como nós, relações como arestas coloridas por tipo; clique para foco/filtragem).
-- Busca full-text com SQLite FTS5 (tolerante a erros de digitação).
+- Busca textual com recursos do PostgreSQL (tolerante a erros de digitação).
 
 ### Fase 3 — Gestão e escala
 - Relatórios/exportação (PDF do perfil de família/membro, CSV das tabelas).
@@ -594,7 +594,7 @@ attachments *──1 (families | members | relations)  [polimórfico]
 |---|---|---|
 | Front-end | React 18 + Vite + React Router 6 | SPA com rotas por módulo |
 | Back-end | Node.js + Express 4 | API REST sob `/api` |
-| Banco | SQLite (better-sqlite3) | Dados relacionais em arquivo único, fácil backup/migração |
+| Banco | PostgreSQL (`pg`) | Dados relacionais em servidor PostgreSQL |
 | Uploads | Multer | Upload e validação de imagens |
 | Serviço | concurrently | `npm run dev` (server + client) |
 
@@ -608,9 +608,9 @@ attachments *──1 (families | members | relations)  [polimórfico]
 | Validação | zod (compartilhável entre rotas) |
 | Rate limit | express-rate-limit (login) |
 | Gráficos (fase 2) | recharts (dashboard) e vis.js / d3-force (mapa de relações) |
-| Migrações de schema | script de migrações versionadas simples (SQL numerado) sobre o better-sqlite3 |
+| Migrações de schema | scripts SQL versionados para PostgreSQL |
 
-**Migração local → VPS:** mesma stack, process manager (pm2), Nginx como reverse proxy com HTTPS (Let's Encrypt), variáveis de ambiente por ambiente, backups agendados do arquivo do banco + pasta `uploads`.
+**Migração local → VPS:** mesma stack, process manager (pm2), Nginx como reverse proxy com HTTPS (Let's Encrypt), variáveis de ambiente por ambiente, backups agendados do PostgreSQL + pasta `uploads`.
 
 ---
 

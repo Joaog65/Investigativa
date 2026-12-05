@@ -63,8 +63,8 @@ export function parseList(value) {
   return [];
 }
 
-export function touchAudit(user, action, entityType, entityId, entityName, detail) {
-  logAudit(user?.id ?? null, action, entityType, entityId, entityName, detail);
+export async function touchAudit(user, action, entityType, entityId, entityName, detail) {
+  await logAudit(user?.id ?? null, action, entityType, entityId, entityName, detail);
 }
 
 export { db };

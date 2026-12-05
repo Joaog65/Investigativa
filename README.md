@@ -8,7 +8,7 @@ Documentação do produto: [`PRD.md`](PRD.md)
 
 - **Front-end:** React 18 + Vite + React Router
 - **Back-end:** Node.js + Express
-- **Banco:** SQLite (better-sqlite3)
+- **Banco:** PostgreSQL (driver `pg`)
 - **Uploads:** Multer (JPG/PNG/WEBP, até 5 MB)
 - **Autenticação:** bcrypt + JWT em cookie httpOnly
 
@@ -16,6 +16,7 @@ Documentação do produto: [`PRD.md`](PRD.md)
 
 - **Node.js 22+** (veja `.nvmrc`; `engines` no `package.json`)
 - npm 10+
+- PostgreSQL com um banco de dados criado para a aplicação
 
 ## Como rodar (desenvolvimento)
 
@@ -23,6 +24,16 @@ Documentação do produto: [`PRD.md`](PRD.md)
 npm install
 npm run dev
 ```
+
+No PowerShell do Windows, use `npm.cmd install` e `npm.cmd run dev` se a execução de `npm.ps1` estiver bloqueada.
+
+Antes de iniciar, copie `.env.example` para `.env` e configure `DATABASE_URL`. Para criar o banco local com o usuário `postgres`:
+
+```sql
+CREATE DATABASE investigativa;
+```
+
+O servidor cria as tabelas e o usuário inicial na primeira execução. Um banco SQLite anterior, caso exista, não é importado automaticamente.
 
 - Front-end: http://localhost:5173
 - API: http://localhost:3001/api
@@ -35,7 +46,7 @@ npm run dev
 |---|---|---|
 | `PORT` | `3001` | Porta da API |
 | `SESSION_SECRET` | valor de dev | Segredo de assinatura da sessão (obrigatório em produção) |
-| `DATA_DIR` | `server/data` | Diretório do banco SQLite |
+| `DATABASE_URL` | obrigatória | URL de conexão do PostgreSQL |
 | `NODE_ENV` | — | `production` ativa o modo estático (serving do `dist/`) |
 
 ## Estrutura

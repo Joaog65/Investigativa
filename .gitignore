@@ -11,6 +11,7 @@ server/uploads/
 # Variáveis de ambiente
 .env
 .env.*
+!.env.example
 
 # Logs e arquivos de SO/editor
 *.log

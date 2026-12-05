@@ -1,3 +1,4 @@
+import 'express-async-errors';
 import cors from 'cors';
 import express from 'express';
 import path from 'node:path';
@@ -16,7 +17,7 @@ import vehiclesRouter from './routes/vehicles.js';
 import investigationsRouter from './routes/investigations.js';
 import miscRouter from './routes/misc.js';
 
-initializeDatabase();
+await initializeDatabase();
 
 const app = express();
 const port = process.env.PORT || 3001;
