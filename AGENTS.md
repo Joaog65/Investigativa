@@ -4,6 +4,8 @@ Site para levantamento de informações de famílias para uso estratégico em GT
 
 ## Regras gerais
 - Após qualquer finalização de feature, informar o responsável pelo projeto e solicitar confirmação antes de fazer commit ou push.
+- Todo commit deve seguir o padrão Conventional Commits (ex.: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...`, `refactor: ...`, `test: ...`), com mensagem clara sobre o que foi alterado.
+- Os testes devem ser apenas de integração e devem ser criados para assegurar que as features funcionem de maneira correta.
 
 ## Fluxo de trabalho e aprovações
 
