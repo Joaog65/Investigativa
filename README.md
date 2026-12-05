@@ -18,6 +18,25 @@ Documentação do produto: [`PRD.md`](PRD.md)
 - npm 10+
 - PostgreSQL com um banco de dados criado para a aplicação
 
+## Docker Compose (produção)
+
+O Compose inicia a aplicação em `http://localhost:3001` e um PostgreSQL 17 acessível apenas pela rede interna. Antes da primeira execução, crie os volumes externos e configure as credenciais:
+
+```bash
+docker volume create investigativa_postgres_data
+docker volume create investigativa_uploads
+cp .env.example .env
+```
+
+No `.env`, defina `POSTGRES_PASSWORD` com uma senha forte alfanumérica e `SESSION_SECRET` com um valor longo e aleatório. A senha do PostgreSQL é usada na URL de conexão da aplicação; caracteres reservados de URL exigiriam codificação. A variável `DATABASE_URL` do `.env` é usada somente na execução local, pois o Compose configura a conexão com o serviço `db`.
+
+```bash
+docker compose up -d --build
+docker compose ps
+```
+
+Os volumes têm nomes fixos e são externos ao projeto Compose. Por isso, `docker compose down`, inclusive com `-v`, não os remove. Reutilize os mesmos volumes ao atualizar ou recriar os contêineres. **Não execute `docker volume rm` nesses volumes.** O volume preserva os dados entre implantações, mas não substitui backups periódicos e verificados.
+
 ## Como rodar (desenvolvimento)
 
 ```bash
@@ -71,7 +90,7 @@ src/
 
 ## Backup
 
-O banco é um único arquivo (`server/data/investigativa.db`) + a pasta `server/uploads/`. Copie ambos para fazer backup.
+Faça backup do PostgreSQL com `pg_dump` e também do volume `investigativa_uploads`. Teste periodicamente a restauração dos dois conjuntos de dados. Para uma instalação local sem Docker, salve o banco PostgreSQL e a pasta `server/uploads/`.
 
 ## Roadmap
 
