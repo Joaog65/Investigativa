@@ -879,3 +879,36 @@ textarea { resize: vertical; min-height: 80px; }
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
+
+/* ===== Categorias de produto ===== */
+.category-card {
+  text-align: left;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.15s, transform 0.15s, background 0.15s;
+}
+
+.category-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+
+.category-card--active {
+  border-color: var(--accent);
+  background: rgba(229, 72, 77, 0.08);
+}
+
+.category-card__name {
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.category-card__count {
+  color: var(--text-secondary);
+  font-size: 12px;
+}

@@ -878,12 +878,22 @@ export default function FamilyDetailPage() {
                   />
                 </div>
                 <div className="form-field">
-                  <label>Categoria</label>
-                  <input
-                    value={productModal.category}
-                    onChange={(event) => setProductModal({ ...productModal, category: event.target.value })}
-                    placeholder="Ex.: Munição, Armas..."
-                  />
+                  <label>Categoria *</label>
+                  <select
+                    value={productModal.category_id}
+                    onChange={(event) => setProductModal({ ...productModal, category_id: event.target.value })}
+                    required
+                  >
+                    <option value="">Selecione uma categoria</option>
+                    {productCategories.map((category) => (
+                      <option key={category.id} value={category.id}>{category.name}</option>
+                    ))}
+                  </select>
+                  {productCategories.length === 0 && (
+                    <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 6 }}>
+                      Nenhuma categoria cadastrada. Cadastre em <Link to="/produtos">Produtos</Link>.
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="form-field" style={{ marginTop: 10 }}>

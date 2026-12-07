@@ -125,6 +125,10 @@ export const uploadProductPhoto = (id, file) => {
   formData.append('photo', file);
   return request(`/products/${id}/photo`, { method: 'POST', body: formData });
 };
+export const fetchProductCategories = () => request('/products/categories');
+export const createProductCategory = (payload) => request('/products/categories', { method: 'POST', body: JSON.stringify(payload) });
+export const updateProductCategory = (id, payload) => request(`/products/categories/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+export const deleteProductCategory = (id) => request(`/products/categories/${id}`, { method: 'DELETE' });
 
 // ===== Carros por família =====
 export const fetchVehicles = (filters = {}) => request(`/vehicles${buildQueryString(filters)}`);

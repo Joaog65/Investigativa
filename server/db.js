@@ -141,6 +141,13 @@ const SCHEMA = `
   );
   CREATE INDEX IF NOT EXISTS idx_attachments_entity ON attachments(entity_type, entity_id);
 
+  CREATE TABLE IF NOT EXISTS product_categories (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    name_normalized TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT (to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'))
+  );
+
   CREATE TABLE IF NOT EXISTS family_products (
     id SERIAL PRIMARY KEY,
     family_id INTEGER NOT NULL REFERENCES families(id),
@@ -148,6 +155,7 @@ const SCHEMA = `
     photo_path TEXT,
     description TEXT,
     category TEXT,
+    category_id INTEGER REFERENCES product_categories(id) ON DELETE RESTRICT,
     price_street TEXT,
     price_partner TEXT,
     created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
@@ -217,6 +225,57 @@ export async function logAudit(userId, action, entityType, entityId, entityName,
     VALUES (?, ?, ?, ?, ?, ?)`).run(userId, action, entityType, entityId, entityName, detail || null);
 }
 
+async function migrateProductCategories() {
+  await db.exec("ALTER TABLE family_products ADD COLUMN IF NOT EXISTS category_id INTEGER");
+
+  const constraint = await db.prepare(
+    "SELECT 1 FROM pg_constraint WHERE conname = 'family_products_category_id_fkey'"
+  ).get();
+  if (!constraint) {
+    await db.exec("ALTER TABLE family_products ADD CONSTRAINT family_products_category_id_fkey FOREIGN KEY (category_id) REFERENCES product_categories(id) ON DELETE RESTRICT");
+  }
+
+  await db.exec("CREATE INDEX IF NOT EXISTS idx_family_products_category ON family_products(category_id)");
+
+  const legacy = await db.prepare(`
+    SELECT DISTINCT TRIM(category) AS name
+    FROM family_products
+    WHERE category IS NOT NULL AND TRIM(category) <> ''
+  `).all();
+
+  for (const row of legacy) {
+    const name = String(row.name || '').trim();
+    if (!name) continue;
+    const normalized = name
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\u00e7/g, 'c');
+    await db.prepare(`
+      INSERT INTO product_categories (name, name_normalized)
+      VALUES (?, ?)
+      ON CONFLICT (name_normalized) DO NOTHING
+    `).run(name, normalized);
+  }
+
+  await db.exec(`
+    UPDATE family_products p
+    SET category_id = c.id
+    FROM product_categories c
+    WHERE p.category_id IS NULL
+      AND p.category IS NOT NULL
+      AND TRIM(p.category) <> ''
+      AND c.name_normalized = app_unaccent(TRIM(p.category))
+  `);
+
+  await db.exec(`
+    UPDATE family_products p
+    SET category = c.name
+    FROM product_categories c
+    WHERE p.category_id = c.id
+  `);
+}
+
 export async function initializeDatabase() {
   await db.exec(`CREATE OR REPLACE FUNCTION app_unaccent(value TEXT) RETURNS TEXT
     LANGUAGE SQL IMMUTABLE PARALLEL SAFE AS $$
@@ -233,6 +292,7 @@ export async function initializeDatabase() {
         FOREIGN KEY (vice_leader_member_id) REFERENCES members(id);
     END IF;
   END $$;`);
+  await migrateProductCategories();
 
   const usersCount = await db.prepare('SELECT COUNT(*) AS total FROM users').get();
   if (!usersCount.total) {
