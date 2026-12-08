@@ -25,7 +25,7 @@ Existe um protótipo funcional (v1.0) neste repositório:
 - **Back-end:** Express + PostgreSQL (`pg`) + Multer (`server/`)
 - **Funcionalidades existentes:** cadastro/edição de organizações, upload de logotipo, listagem em cards, sidebar de navegação.
 
-**Decisão atual:** a arquitetura usa React, Express e PostgreSQL. As referências à migração do protótipo v1.0 abaixo descrevem o plano original; a importação do banco SQLite anterior não é automática.
+**Decisão atual:** a arquitetura usa React, Express e PostgreSQL. A atualização de segurança aprovada mantém React 18 e Express 4, com Vite 6 e React Router 7 em modo declarativo, sem SSR ou framework mode. As referências à migração do protótipo v1.0 abaixo descrevem o plano original; a importação do banco SQLite anterior não é automática.
 
 ### 1.2 Problema que o sistema resolve
 
@@ -592,7 +592,7 @@ attachments *──1 (families | members | relations)  [polimórfico]
 
 | Camada | Tecnologia | Papel |
 |---|---|---|
-| Front-end | React 18 + Vite + React Router 6 | SPA com rotas por módulo |
+| Front-end | React 18 + Vite 6 + React Router 7 | SPA com rotas por módulo, em modo declarativo |
 | Back-end | Node.js + Express 4 | API REST sob `/api` |
 | Banco | PostgreSQL (`pg`) | Dados relacionais em servidor PostgreSQL |
 | Uploads | Multer | Upload e validação de imagens |

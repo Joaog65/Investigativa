@@ -16,6 +16,8 @@
     "server": "node server/index.js",
     "test": "cross-env NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
     "test:integration": "cross-env NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --runInBand",
+    "test:integration:frontend": "npm run test:integration -- --selectProjects frontend",
+    "test:integration:api": "npm run test:integration -- --selectProjects api",
     "migrate": "node server/migrate.js",
     "db:migrate": "node server/migrate.js"
   },
@@ -36,19 +38,49 @@
     "express": "^4.21.2",
     "express-async-errors": "^3.1.1",
     "jsonwebtoken": "^9.0.3",
-    "multer": "^2.4.0",
+    "multer": "^2.5.0",
     "pg": "^8.23.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0"
+    "react-router-dom": "^7.18.7"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@babel/preset-react": "^7.29.17",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
-    "concurrently": "^9.1.0",
+    "babel-jest": "^30.5.2",
+    "concurrently": "^9.2.5",
     "cross-env": "^10.1.0",
     "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "supertest": "^7.3.2",
-    "vite": "^5.4.10"
+    "vite": "^6.4.6"
+  },
+  "overrides": {
+    "express": {
+      "body-parser": {
+        ".": "^1.20.9",
+        "qs": "^6.17.1"
+      },
+      "qs": "^6.17.1"
+    },
+    "@jest/reporters": {
+      "glob": "^14.0.6"
+    },
+    "jest-config": {
+      "glob": "^14.0.6"
+    },
+    "jest-runtime": {
+      "glob": "^14.0.6"
+    },
+    "test-exclude": {
+      "glob": "^14.0.6",
+      "minimatch": "^11.0.12"
+    }
   }
 }
