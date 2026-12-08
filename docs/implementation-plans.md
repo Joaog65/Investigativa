@@ -4,7 +4,11 @@
 
 Levantamento realizado em 08/12/2026 no repositório `Joaog65/Investigativa`.
 
-**Autorizado nesta etapa:** atualizar as diretrizes do projeto e registrar os planos e sugestões de skills. **Não autorizado nesta etapa:** implementar features, instalar skills/dependências, executar migrações ou fazer commit/push/PR.
+**Etapa documental:** integrada à `main` pelo PR #7 após autorização de commit, push, PR e merge.
+
+**Preparação do front:** aprovada posteriormente e preservada na branch `chore/frontend-foundation`, ainda sem commit/PR, após a descoberta de alertas preexistentes de dependências. Inclui shadcn/Tailwind, testes de integração e skills locais de React/shadcn. Tema inicial escuro foi aprovado para a implementação posterior.
+
+**Correção de dependências:** plano separado aprovado, incluindo Vite 6 e React Router 7, em execução na branch isolada `fix/dependency-security`. Escopo e validações em [`dependency-security.md`](dependency-security.md). Nenhuma outra feature está sendo implementada nesta correção. Commit/push/PR e merge exigem nova confirmação.
 
 Os planos abaixo são propostas. Cada feature exige aprovação explícita e resolução das decisões bloqueantes. Nenhuma decisão pendente deve ser tratada como aprovada.
 

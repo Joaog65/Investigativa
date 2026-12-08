@@ -6,7 +6,7 @@ Documentação do produto: [`PRD.md`](PRD.md)
 
 ## Stack
 
-- **Front-end:** React 18 + Vite + React Router
+- **Front-end:** React 18 + Vite 6 + React Router 7 (modo declarativo)
 - **Back-end:** Node.js + Express
 - **Banco:** PostgreSQL (driver `pg`)
 - **Uploads:** Multer (JPG/PNG/WEBP, até 5 MB)
@@ -87,6 +87,32 @@ src/
   pages/              # uma página por módulo
   services/api.js     # cliente HTTP
 ```
+
+## Testes de integração e dependências
+
+```bash
+npm ci
+npm run test:integration:frontend
+npm run build
+npm audit
+npm audit --omit=dev
+```
+
+Os testes do front usam Jest, Testing Library, jsdom e Babel para JSX. Exercitam as páginas, providers e rotas existentes, simulando somente a fronteira HTTP.
+
+Para executar os testes de API:
+
+```bash
+npm run test:integration:api
+```
+
+Antes, configure `TEST_DATABASE_URL` ou `DATABASE_URL_TEST` com um PostgreSQL **exclusivo e descartável de testes**. A suíte de produtos limpa tabelas com `TRUNCATE`; nunca use banco de desenvolvimento ou produção. Os uploads dos testes são gravados em `server/uploads/` no diretório de execução: use um checkout/worktree isolado, sem arquivos reais.
+
+`npm run test:integration` (ou `npm test`) seleciona API e front. Suítes condicionadas ao banco ficam ignoradas se a URL não existir; isso não conta como validação aprovada.
+
+O teste de runtime inicia API, Vite e preview em portas locais livres, verifica o proxy e as rotas profundas e encerra os servidores. A compilação temporária usa diretório próprio em `node_modules/.cache/`, removido ao final.
+
+Motivos e manutenção dos overrides de segurança: [`docs/dependency-security.md`](docs/dependency-security.md).
 
 ## Backup
 

@@ -1,37 +1,15 @@
-import { useState } from 'react';
-import { useNavigate, useLocation, Navigate } from 'react-router-dom';
-import { login } from '../services/api';
-import { useAuth } from '../context/AuthContext';
+import { Navigate } from 'react-router-dom';
+import { useLogin } from '../hooks/useLogin';
 
 export default function LoginPage() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-  const { user, signIn } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const {
+    user, username, setUsername, password, setPassword, showPassword, setShowPassword,
+    error, loading, destination, handleSubmit,
+  } = useLogin();
 
   if (user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={destination} replace />;
   }
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setError('');
-    setLoading(true);
-
-    try {
-      const data = await login(username.trim(), password);
-      signIn(data.user);
-      navigate(location.state?.from || '/', { replace: true });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <div className="login-page">

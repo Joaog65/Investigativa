@@ -6,7 +6,7 @@ Site para levantamento de informações de famílias para uso estratégico em GT
 
 - Monorepo com front-end em `src/`, API em `server/` e testes de integração em `tests/integration/`.
 - Gerenciamento de dependências e scripts pelo `package.json` e `package-lock.json` da raiz, usando npm.
-- Front-end: React 18, Vite 5, React Router 6 e JavaScript/JSX.
+- Front-end: React 18, Vite 6, React Router 7 em modo declarativo e JavaScript/JSX.
 - Back-end: Node.js 22+, Express 4 e JavaScript ESM.
 - Persistência: PostgreSQL com driver `pg`; autenticação com JWT em cookie httpOnly.
 - O projeto possui CSS próprio em `src/index.css` e mapa SVG com `d3-force`. shadcn/ui e Tailwind ainda precisam de configuração aprovada.
@@ -38,8 +38,10 @@ Site para levantamento de informações de famílias para uso estratégico em GT
 4. **Criar uma branch por feature** a partir da `main` atualizada, preservando o trabalho local. Exemplo: `feat/3-family-colors`. Mudanças documentais independentes também usam branch própria, como `docs/project-guidelines`. Features dependentes devem considerar o merge das anteriores.
 5. **Implementar** somente o escopo aprovado, incluindo documentação e testes aplicáveis.
 6. **Validar** e apresentar ao responsável o resultado, os comandos executados, os testes aprovados e eventuais limitações.
-7. **Solicitar validação do usuário final e confirmação antes de commit/push e abertura do PR.** Testes aprovados não substituem essa confirmação.
-8. **Após confirmação**, fazer commit/push e abrir pull request para `main`, relacionando a issue e descrevendo escopo, testes e impactos no banco. Não fazer merge automaticamente.
+7. **Disponibilizar a branch para validação manual.** Após as validações automatizadas passarem, executar a versão da branch em trabalho, com os serviços necessários em ambiente isolado. Verificar que o front e a API estão acessíveis antes de informar o endereço.
+8. **Informar como testar:** branch em execução, link do site, usuário/senha de teste ou instruções de autenticação, roteiro curto das alterações e limitações do ambiente (acesso somente local, portas, prazo de disponibilidade e dados temporários, quando aplicável). Não divulgar credenciais de produção.
+9. **Aguardar validação manual do usuário final e confirmação antes de commit/push e abertura do PR.** Testes automatizados aprovados ou o envio do link não substituem essa confirmação. Se não for possível subir a branch, informar o bloqueio e alinhar uma alternativa com o responsável.
+10. **Após confirmação**, fazer commit/push e abrir pull request para `main`, relacionando a issue e descrevendo escopo, testes e impactos no banco. Não fazer merge automaticamente.
 
 Todo commit deve seguir Conventional Commits, com mensagem clara (ex.: `feat: ...`, `fix: ...`, `docs: ...`, `chore: ...`, `refactor: ...`, `test: ...`). Não desenvolver features diretamente na `main`.
 
@@ -78,12 +80,15 @@ server/modules/<dominio>/
 ## Testes e validação
 
 - Criar apenas testes de integração, assegurando o comportamento real das features. Não criar testes unitários.
-- API: manter Jest e Supertest, com PostgreSQL exclusivo de testes. Front: aprovar dependências/configuração antes de introduzir ambiente de integração.
+- API: manter Jest e Supertest, com PostgreSQL exclusivo de testes. Front: Jest, Testing Library, jsdom e Babel para JSX; testes integram as páginas/providers reais e simulam apenas a fronteira HTTP.
+- Usar `npm run test:integration:frontend` ou `npm run test:integration:api` para selecionar a camada. `npm run test:integration` executa ambos os projetos; verificar isolamento do banco antes da execução.
 - Usar banco e diretório de uploads exclusivos de testes; nunca limpar dados de desenvolvimento ou produção.
 - Atenção: a suíte atual de produtos executa `TRUNCATE` na preparação e é ignorada sem `TEST_DATABASE_URL` ou `DATABASE_URL_TEST`. Verificar isolamento antes de executá-la.
 - Testes ignorados não contam como aprovação. Informar impedimentos sem afirmar que a feature foi validada.
 - Executar testes de integração e build aplicáveis ao escopo. Mudanças exclusivamente documentais não exigem executar testes da aplicação nem acessar o banco.
 - Não adicionar infraestrutura de testes, CI ou dependências fora do escopo aprovado.
+- Na revisão manual, não usar banco/uploads de produção nem reutilizar portas ocupadas por outros serviços. Não executar testes que limpam dados enquanto o usuário estiver usando o mesmo banco para revisão; isolar as bases ou alinhar a interrupção.
+- Se houver correções após a revisão manual, revalidar o escopo afetado, disponibilizar a branch atualizada e informar ao usuário o que precisa ser conferido novamente.
 
 ### Se algum teste ou validação falhar
 
@@ -98,4 +103,5 @@ server/modules/<dominio>/
 - `PRD.md`: requisitos e regras do produto; atualizar decisões apenas após aprovação.
 - `docs/implementation-plans.md`: planos das issues, dependências, critérios de aceitação e decisões pendentes. Planos registrados não significam implementação autorizada.
 - `docs/recommended-skills.md`: sugestões de skills, limitações e instalação sujeita a aprovação.
+- `docs/dependency-security.md`: correções de dependências, motivos dos overrides e validações de segurança.
 - Ao concluir o escopo, informar arquivos alterados, validações, pendências e próxima decisão necessária.
