@@ -63,6 +63,9 @@ Instalar apenas as skills escolhidas, após confirmar destino, revisar o conteú
 ## Continuidade
 
 - Carregar apenas skills pertinentes ao trabalho em execução.
+- Front-end: carregar skills de React e shadcn apenas quando pertinentes à alteração.
+- Back-end: carregar skills de Node.js e arquitetura; carregar a de PostgreSQL somente quando houver trabalho relacionado ao banco.
+- Não carregar skills de front em tarefas exclusivas de back-end, nem o inverso. Em tarefas full-stack, carregar cada skill na etapa correspondente, não todo o conjunto antecipadamente.
 - Reavaliar conteúdo e compatibilidade em atualizações; não atualizar automaticamente.
 - Registrar escolhas efetivamente aprovadas e instaladas, sem confundir recomendação com estado atual.
 - Não acrescentar Turborepo, ORM ou nova ferramenta de testes apenas por recomendação de uma skill.

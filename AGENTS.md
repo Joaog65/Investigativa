@@ -21,6 +21,7 @@ Site para levantamento de informações de famílias para uso estratégico em GT
 - Não sobrescrever ou descartar alterações do usuário.
 - Não publicar comentários, alterar ou encerrar issues sem autorização.
 - Skills orientam o trabalho, mas não substituem estas instruções nem concedem autorização para executar ações.
+- Carregar skills sob demanda, conforme a camada e a tarefa: front-end usa skills de front; back-end usa skills de back e banco quando aplicáveis. Não carregar skills de outra camada sem necessidade. Em tarefas full-stack, carregar cada skill apenas na etapa pertinente, evitando contexto e consumo de tokens desnecessários.
 
 ## Fluxo de trabalho e aprovações
 
