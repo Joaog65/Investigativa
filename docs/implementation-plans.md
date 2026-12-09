@@ -124,6 +124,7 @@ Nenhuma alteração proposta.
 
 - Riscos: cores fixas, contraste, flash inicial e resets do Tailwind.
 - Tema inicial aprovado pelo responsável: escuro, preservando o comportamento atual; preferência posterior será persistida. Não foi aprovada opção adicional de acompanhar o sistema.
+- Implementação da issue #2 em `feat/2-theme-toggle`: atributo `data-theme` inicializado no `<head>`, preferência local (`investigativa-theme`), controle no login e topo autenticado, ícones lucide-react, mapa SVG com tokens e exceções de contraste no tema claro. Sem migração, endpoints ou sincronização entre dispositivos.
 
 ## Issue #3 — Cores das famílias
 

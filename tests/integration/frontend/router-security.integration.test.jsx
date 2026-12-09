@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import App from '../../../src/App.jsx';
 import { AuthProvider } from '../../../src/context/AuthContext.jsx';
 import { ToastProvider } from '../../../src/context/ToastContext.jsx';
+import { ThemeProvider } from '../../../src/context/ThemeContext.jsx';
 
 const USER = { id: 1, username: 'admin', display_name: 'Admin Teste', role: 'admin' };
 const FAMILY = {
@@ -26,9 +27,11 @@ function LocationProbe() {
 function renderApp(url) {
   return render(
     <MemoryRouter initialEntries={[url]}>
-      <AuthProvider>
-        <ToastProvider><App /><LocationProbe /></ToastProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <ToastProvider><App /><LocationProbe /></ToastProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </MemoryRouter>
   );
 }

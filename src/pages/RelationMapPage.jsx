@@ -4,9 +4,9 @@ import { fetchRelationGraph } from '../services/api';
 import { forceSimulation, forceLink, forceManyBody, forceCenter, forceCollide } from 'd3-force';
 
 const EDGE_COLORS = {
-  alianca: '#ff6166',
-  rivalidade: '#e5484d',
-  neutralidade: '#5c6270',
+  alianca: 'var(--map-alliance)',
+  rivalidade: 'var(--map-rivalry)',
+  neutralidade: 'var(--map-neutral)',
 };
 
 const EDGE_LABELS = {
@@ -135,14 +135,14 @@ export default function RelationMapPage() {
                     <line
                       x1={source.x} y1={source.y}
                       x2={target.x} y2={target.y}
-                      stroke={EDGE_COLORS[edge.type] || '#5c6270'}
+                       stroke={EDGE_COLORS[edge.type] || 'var(--map-neutral)'}
                       strokeWidth={edge.type === 'rivalidade' ? 2.5 : 2}
                       strokeDasharray={edge.type === 'neutralidade' ? '6 5' : 'none'}
                     />
                     <text
                       x={midX} y={midY - 6}
                       textAnchor="middle"
-                      fill={EDGE_COLORS[edge.type] || '#5c6270'}
+                       fill={EDGE_COLORS[edge.type] || 'var(--map-neutral)'}
                       style={{ fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}
                     >
                       {EDGE_LABELS[edge.type]}
@@ -165,11 +165,11 @@ export default function RelationMapPage() {
                     onMouseLeave={() => setHovered(null)}
                     style={{ cursor: 'pointer' }}
                   >
-                    <circle r={30} fill="#12151c" stroke={node.status === 'ativa' ? '#e5484d' : '#5c6270'} strokeWidth={2} />
-                    <text textAnchor="middle" dy="4" fill="#eceef2" style={{ fontSize: 13, fontWeight: 700 }}>
+                     <circle r={30} fill="var(--bg-panel)" stroke={node.status === 'ativa' ? 'var(--map-rivalry)' : 'var(--map-neutral)'} strokeWidth={2} />
+                     <text textAnchor="middle" dy="4" fill="var(--text-primary)" style={{ fontSize: 13, fontWeight: 700 }}>
                       {initials(node.name)}
                     </text>
-                    <text textAnchor="middle" y={46} fill="#8f95a3" style={{ fontSize: 11.5 }}>
+                     <text textAnchor="middle" y={46} fill="var(--text-secondary)" style={{ fontSize: 11.5 }}>
                       {node.name.length > 18 ? `${node.name.slice(0, 17)}…` : node.name}
                     </text>
                   </g>

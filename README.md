@@ -97,6 +97,8 @@ src/
 - A ordem das camadas é `theme`, `base`, `legacy`, `components`, `utilities`. Isso permite usar novos utilitários sem colisão de nomes ou resets globais.
 - Tokens semânticos, como `tw:bg-primary`, referenciam as variáveis existentes. Não sobrescreva `--accent`/`--radius-sm` com valores padrão do shadcn.
 - O `Button` inicial tem reset restrito a `[data-slot="button"]`, sem substituir botões legados. Ele mantém `forwardRef` para React 18 e importa apenas o pacote Radix utilizado.
+- O tema começa escuro; o controle no canto superior (inclusive no login) alterna para claro e grava `investigativa-theme` no armazenamento local. O script no `<head>` aplica a preferência antes do CSS/React; caso o armazenamento esteja indisponível, o tema escuro volta em um novo acesso.
+- Paletas clara e escura compartilham variáveis semânticas entre CSS legado, shadcn/Tailwind e mapa SVG. `lucide-react` é a biblioteca principal para os ícones da navegação e controles novos.
 - Para novos componentes, consultar o registry oficial com `npx shadcn@latest add @shadcn/<componente> --dry-run`, revisar dependências e alterações antes de aplicar. Não executar inicialização que substitua o CSS global.
 - Separar lógica e apresentação dos novos fluxos; componentes puramente visuais, como `Button`, não precisam de hook próprio.
 
