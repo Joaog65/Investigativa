@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import multer from 'multer';
 import { db, logAudit } from './db.js';
+import { afterCommit } from './postgres.js';
 
-export const uploadDirectory = path.resolve(process.cwd(), 'server/uploads');
+export const uploadDirectory = path.resolve(process.env.UPLOAD_DIR || path.resolve(process.cwd(), 'server/uploads'));
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
 
@@ -37,10 +38,10 @@ export function sanitizeId(value) {
 
 export function removeUploadFile(urlPath) {
   if (!urlPath || !urlPath.startsWith('/uploads/')) return;
-  const absolutePath = path.resolve(process.cwd(), urlPath.replace(/^\//, ''));
-  if (fs.existsSync(absolutePath)) {
-    fs.unlinkSync(absolutePath);
-  }
+  const absolutePath = path.resolve(uploadDirectory, path.basename(urlPath));
+  afterCommit(() => {
+    if (fs.existsSync(absolutePath)) fs.unlinkSync(absolutePath);
+  });
 }
 
 /** Middleware de erro para rotas com upload. */

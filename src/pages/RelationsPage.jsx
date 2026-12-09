@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchRelations } from '../services/api';
+import { fetchRelations, fetchFamilies } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
+import PendingChangeBadge from '../components/PendingChangeBadge';
+import { useModuleChanges, pendingCreates, pendingFor } from '../hooks/useModuleChanges';
 
 export default function RelationsPage() {
   const [relations, setRelations] = useState([]);
+  const [families, setFamilies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ type: '', status: 'vigente', search: '' });
+  const { changes, error: changesError } = useModuleChanges('relations');
+  const created = pendingCreates(changes, 'relations');
+
+  useEffect(() => {
+    fetchFamilies({ status: 'all' }).then(setFamilies).catch(() => {});
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -49,9 +58,10 @@ export default function RelationsPage() {
       </div>
 
       {error && <div className="notification notification--error">{error}</div>}
+      {changesError && <div role="alert" className="notification notification--error">{changesError}</div>}
       {loading ? (
         <div className="loading"><div><div className="spinner" style={{ margin: '0 auto 10px' }} />Carregando...</div></div>
-      ) : relations.length === 0 ? (
+      ) : relations.length === 0 && created.length === 0 ? (
         <div className="panel">
           <div className="empty-state">
             <h3>Nenhuma relação encontrada</h3>
@@ -72,6 +82,14 @@ export default function RelationsPage() {
               </tr>
             </thead>
             <tbody>
+              {created.map((change) => (
+                <tr key={`proposal-${change.id}`}>
+                  <td><StatusBadge value={change.payload.type} /></td>
+                  <td><strong>{families.find((family) => family.id === Number(change.payload.family_a_id))?.name || `Família #${change.payload.family_a_id}`}</strong> ⇄ <strong>{families.find((family) => family.id === Number(change.payload.family_b_id))?.name || `Família #${change.payload.family_b_id}`}</strong></td>
+                  <td><PendingChangeBadge change={change} /></td>
+                  <td>—</td><td>—</td>
+                </tr>
+              ))}
               {relations.map((relation) => (
                 <tr key={relation.id}>
                   <td><StatusBadge value={relation.type} /></td>
@@ -83,7 +101,10 @@ export default function RelationsPage() {
                       <div style={{ color: 'var(--warning)', fontSize: 12 }}>⚠ exceções registradas</div>
                     )}
                   </td>
-                  <td><StatusBadge value={relation.is_active ? 'vigente' : 'encerrada'} /></td>
+                  <td>
+                    <StatusBadge value={relation.is_active ? 'vigente' : 'encerrada'} />
+                    {pendingFor(changes, relation.id).map((change) => <PendingChangeBadge key={change.id} change={change} />)}
+                  </td>
                   <td className="mono">{relation.started_on ? relation.started_on.split('-').reverse().join('/') : '—'}</td>
                   <td>{relation.evidence_count || '—'}</td>
                 </tr>

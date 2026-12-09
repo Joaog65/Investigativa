@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
@@ -27,6 +27,7 @@ import InvestigationsPage from './pages/InvestigationsPage';
 import InvestigationFormPage from './pages/InvestigationFormPage';
 import InvestigationDetailPage from './pages/InvestigationDetailPage';
 import RelationMapPage from './pages/RelationMapPage';
+import ChangeRequestsPage from './pages/ChangeRequestsPage';
 
 function ProtectedShell({ children }) {
   const { user, loading } = useAuth();
@@ -72,7 +73,33 @@ function ProtectedShell({ children }) {
   );
 }
 
+function AdminOnly({ children }) {
+  const { user } = useAuth();
+  return user?.role === 'admin' ? children : <Navigate to="/familias" replace />;
+}
+
 export default function App() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    const onPending = (event) => {
+      const current = location.pathname;
+      const moduleLists = {
+        families: '/familias', members: '/membros', relations: '/relacoes',
+        roles: '/cargos', products: '/produtos', investigations: '/investigacoes',
+        vehicles: '/familias',
+      };
+      const module = event.detail.path.split('/')[1];
+      const destination = current.endsWith('/editar')
+        ? current.slice(0, -'/editar'.length)
+        : current.endsWith('/nova') || current.endsWith('/novo')
+          ? moduleLists[module] || '/familias'
+          : current;
+      navigate(destination, { state: { proposal: event.detail.id } });
+    };
+    window.addEventListener('inv:change-pending', onPending);
+    return () => window.removeEventListener('inv:change-pending', onPending);
+  }, [navigate, location.pathname]);
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -110,6 +137,8 @@ export default function App() {
         ['/busca', <SearchPage />],
         ['/arquivo', <ArchivePage />],
         ['/configuracoes/usuarios', <UsersPage />],
+        ['/solicitacoes', <AdminOnly><ChangeRequestsPage /></AdminOnly>],
+        ['/solicitacoes/:id', <AdminOnly><ChangeRequestsPage /></AdminOnly>],
       ].map(([path, element]) => (
         <Route
           key={path}

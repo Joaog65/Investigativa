@@ -2,7 +2,7 @@ import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
   Archive, CircleUserRound, GitCompareArrows, LayoutDashboard,
-  Map, Network, Package, Settings, Shield, Users, UsersRound,
+  Map, Network, Package, Settings, Shield, Users, UsersRound, ClipboardCheck,
 } from 'lucide-react';
 
 const GROUPS = [
@@ -27,6 +27,7 @@ const GROUPS = [
     label: 'Sistema',
     items: [
       { to: '/arquivo', label: 'Arquivo', icon: Archive },
+      { to: '/solicitacoes', label: 'Solicitações', icon: ClipboardCheck, adminOnly: true },
       { to: '/perfil', label: 'Meu perfil', icon: CircleUserRound },
       { to: '/configuracoes/usuarios', label: 'Usuários', icon: Settings, adminOnly: true },
     ],

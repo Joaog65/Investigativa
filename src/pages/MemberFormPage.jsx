@@ -2,16 +2,19 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fetchMember, fetchFamilies, fetchRoles, createMember, updateMember, createMembership, uploadMemberPhoto } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function MemberFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const { notifyError, notifySuccess } = useToast();
+  const { user } = useAuth();
 
   const [form, setForm] = useState({ nickname: '', full_name: '', status: 'ativo', observations: '' });
   const [serverIds, setServerIds] = useState(['']);
   const [photoFile, setPhotoFile] = useState(null);
+  const [initialMember, setInitialMember] = useState(null);
   const [photoPreview, setPhotoPreview] = useState('');
   const [families, setFamilies] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -30,13 +33,16 @@ export default function MemberFormPage() {
     if (!isEdit) return;
     fetchMember(id)
       .then((member) => {
-        setForm({
+        const loaded = {
           nickname: member.nickname || '',
           full_name: member.full_name || '',
           status: member.status,
           observations: member.observations || '',
-        });
-        setServerIds([...(member.server_id_list || []), '']);
+        };
+        const ids = [...(member.server_id_list || []), ''];
+        setForm(loaded);
+        setServerIds(ids);
+        setInitialMember({ form: loaded, serverIds: ids });
         if (member.photo_path) setPhotoPreview(member.photo_path);
       })
       .catch((err) => setError(err.message))
@@ -59,6 +65,20 @@ export default function MemberFormPage() {
 
     if (!form.nickname.trim()) {
       setError('O vulgo do membro é obrigatório.');
+      return;
+    }
+
+    if (photoFile && user?.role !== 'admin') {
+      if (!isEdit || JSON.stringify({ form, serverIds }) !== JSON.stringify(initialMember)) {
+        setError('Envie o cadastro ou as alterações sem foto; após a aprovação, solicite a foto separadamente.');
+        return;
+      }
+      try {
+        await uploadMemberPhoto(id, photoFile);
+      } catch (err) {
+        setError(err.message);
+        notifyError(err.message);
+      }
       return;
     }
 

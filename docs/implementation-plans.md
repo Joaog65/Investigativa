@@ -263,6 +263,8 @@ Interpretar “01” incorretamente, sobrescrever liderança manual, dados hist�
 - Issue: https://github.com/Joaog65/Investigativa/issues/6
 - Branch proposta: `feat/6-change-approval`
 - Objetivo: administradores alteram dados diretamente; demais usuários enviam propostas que só produzem efeito após aprovação.
+- Escopo aprovado: todos os módulos de dados e suas operações auxiliares; perfis próprios, avatar e senha continuam imediatos. Gestão de usuários permanece exclusiva do administrador. A exclusão da família é definitiva apenas sem registros relacionados; caso contrário, arquivamento. Solicitações são visíveis ao autor e aos administradores; não foi pedido cancelamento pelo autor.
+- Implementação: reutilizar os handlers das rotas registradas por meio de uma composição interna controlada pela API, com transação na decisão, verificação de snapshot do alvo e arquivos temporários privados. Revisar cada caminho de escrita em testes, inclusive entradas multipart e concorrência. A abordagem não aceita nomes de tabelas, SQL ou rotas arbitrárias enviados pelo cliente.
 
 ### Arquivos e dependências
 
@@ -304,14 +306,13 @@ As rotas atuais de escrita continuam disponíveis para administradores; usuário
 - Arquivos pendentes não substituem nem removem arquivos atuais antes da aprovação.
 - Fechar todos os caminhos de escrita do escopo, incluindo uploads e operações auxiliares, para evitar contorno da aprovação.
 
-### Decisões bloqueantes
+### Decisões do escopo
 
-1. Abrange todos os módulos, incluindo categorias, veículos, notas e anexos?
-2. Arquivamento, restauração e encerramento de vínculos/relações também exigem aprovação?
-3. Usuário pode cancelar solicitação pendente?
-4. Perfil próprio, avatar e troca de senha continuam diretos? Recomendação: sim, sem permitir elevação de privilégios.
-5. Usuário vê apenas suas solicitações ou todas? Administradores precisam de fila completa.
-6. Qual política para descarte/retenção de uploads rejeitados e tratamento de conflitos?
+1. Abrange todos os módulos de dados, incluindo categorias, veículos, notas, anexos, arquivamento, restauração e encerramento de vínculos/relações.
+2. A gestão de usuários continua restrita ao administrador; perfil próprio, avatar e senha continuam diretos para o titular.
+3. Usuário comum vê suas pendências ou recusas no local da alteração, sem acesso à fila; administradores veem a fila completa com campos legíveis e arquivos para revisão. Cancelamento pelo autor não foi incluído.
+4. Upload pendente fica fora do diretório público, e o arquivo é descartado após aprovação ou recusa. Conflito com alteração posterior retorna 409 e mantém a proposta pendente para recusa/reenvio.
+5. Ao criar um registro novo com foto, o usuário solicita primeiro o cadastro e depois, com o ID aprovado, o arquivo em outra solicitação; o formulário impede perder arquivo selecionado silenciosamente.
 
 ### Testes de integração e critérios de aceitação
 

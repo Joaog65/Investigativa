@@ -23,6 +23,12 @@ async function request(path, options = {}) {
     throw new Error(message);
   }
 
+  if (response.status === 202 && parsedData?.request_id) {
+    window.dispatchEvent(new CustomEvent('inv:change-pending', {
+      detail: { id: parsedData.request_id, path },
+    }));
+    throw new Error('Solicitação enviada. Aguardando confirmação do administrador.');
+  }
   return parsedData;
 }
 
@@ -57,6 +63,10 @@ export const updateUserPassword = (id, password) => request(`/users/${id}/passwo
 export const fetchDashboard = () => request('/dashboard');
 export const fetchAuditLog = (limit = 100) => request(`/audit${buildQueryString({ limit })}`);
 export const fetchArchive = () => request('/archive');
+export const fetchChangeRequests = () => request('/change-requests');
+export const fetchChangeRequest = (id) => request(`/change-requests/${id}`);
+export const reviewChangeRequest = (id, action, reason = '') =>
+  request(`/change-requests/${id}/${action}`, { method: 'POST', body: JSON.stringify({ reason }) });
 export const globalSearch = (q) => request(`/search${buildQueryString({ q })}`);
 
 // ===== Famílias =====
@@ -65,6 +75,7 @@ export const fetchFamily = (id) => request(`/families/${id}`);
 export const createFamily = (payload) => request('/families', { method: 'POST', body: JSON.stringify(payload) });
 export const updateFamily = (id, payload) => request(`/families/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
 export const archiveFamily = (id, reason = '') => request(`/families/${id}/archive`, { method: 'POST', body: JSON.stringify({ reason }) });
+export const deleteFamily = (id) => request(`/families/${id}`, { method: 'DELETE' });
 export const restoreFamily = (id) => request(`/families/${id}/restore`, { method: 'POST' });
 export const uploadFamilyLogo = (id, file) => {
   const formData = new FormData();

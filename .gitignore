@@ -7,6 +7,7 @@ dist/
 # Banco e uploads locais (fazer backup em vez de versionar)
 server/data/
 server/uploads/
+server/pending-uploads/
 
 # Variáveis de ambiente
 .env

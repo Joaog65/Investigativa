@@ -15,6 +15,17 @@ import productsRouter from './routes/products.js';
 import vehiclesRouter from './routes/vehicles.js';
 import investigationsRouter from './routes/investigations.js';
 import miscRouter from './routes/misc.js';
+import { createChangeRequests } from './modules/change-requests/presentation/changeRequestsRouter.js';
+
+const { router: changeRequestsRouter, intercept: interceptChanges } = createChangeRequests({
+  '/families': familiesRouter,
+  '/members': membersRouter,
+  '/roles': rolesRouter,
+  '/relations': relationsRouter,
+  '/products': productsRouter,
+  '/vehicles': vehiclesRouter,
+  '/investigations': investigationsRouter,
+});
 
 export function createApp() {
   const app = express();
@@ -34,6 +45,10 @@ export function createApp() {
 
   // Rotas autenticadas
   app.use('/api/users', usersRouter);
+  // Ajustes da própria conta são pessoais e não entram na fila de dados.
+  app.use('/api/profile', profileRouter);
+  app.use('/api/change-requests', changeRequestsRouter);
+  app.use('/api', requireAuth, interceptChanges);
   app.use('/api/families', familiesRouter);
   app.use('/api/members', membersRouter);
   app.use('/api/roles', rolesRouter);
@@ -41,7 +56,6 @@ export function createApp() {
   app.use('/api/products', productsRouter);
   app.use('/api/vehicles', vehiclesRouter);
   app.use('/api/investigations', investigationsRouter);
-  app.use('/api/profile', profileRouter);
   app.use('/api', miscRouter);
 
   // Segurança básica: qualquer outra rota /api exige autenticação
