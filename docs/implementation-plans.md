@@ -6,13 +6,51 @@ Levantamento realizado em 08/12/2026 no repositório `Joaog65/Investigativa`.
 
 **Etapa documental:** integrada à `main` pelo PR #7 após autorização de commit, push, PR e merge.
 
-**Preparação do front:** aprovada posteriormente e preservada na branch `chore/frontend-foundation`, ainda sem commit/PR, após a descoberta de alertas preexistentes de dependências. Inclui shadcn/Tailwind, testes de integração e skills locais de React/shadcn. Tema inicial escuro foi aprovado para a implementação posterior.
+**Preparação do front:** retomada na branch `chore/frontend-foundation`, atualizada com a `main` após o merge autorizado do PR #8. Inclui shadcn/Tailwind, testes de integração e skills locais de React/shadcn. Tema inicial escuro foi aprovado para a implementação posterior.
 
-**Correção de dependências:** plano separado aprovado, incluindo Vite 6 e React Router 7, em execução na branch isolada `fix/dependency-security`. Escopo e validações em [`dependency-security.md`](dependency-security.md). Nenhuma outra feature está sendo implementada nesta correção. Commit/push/PR e merge exigem nova confirmação.
+**Correção de dependências:** integrada à `main` pelo PR #8, com merge autorizado pelo responsável. Vite 6, React Router 7 e overrides de segurança são preservados nesta preparação. Escopo e validações em [`dependency-security.md`](dependency-security.md).
+
+**Escopo da parte atual:** concluir a preparação de UI e disponibilizar a branch para validação manual antes de solicitar commit/push/PR. A alternância de tema e demais funcionalidades serão entregues em suas próprias partes; não instalar skills de back-end nesta etapa.
 
 Os planos abaixo são propostas. Cada feature exige aprovação explícita e resolução das decisões bloqueantes. Nenhuma decisão pendente deve ser tratada como aprovada.
 
-## Diagnóstico
+## Divisão em partes e acompanhamento
+
+Cada parte terá branch própria, testes aplicáveis e confirmação do usuário antes de commit/push/PR. Merge também exige autorização. Não encerrar uma issue ao entregar apenas uma de suas partes.
+
+| Parte | Escopo | Estado |
+|---|---|---|
+| 1 | shadcn/Tailwind, testes de integração do front e skills locais | Revalidada em `chore/frontend-foundation`; disponibilizada para teste manual e aguardando confirmação antes de commit/push/PR |
+| 2 — #2 | Contexto/hook de tema, persistência e aplicação inicial | Planejada |
+| 3 — #2 | Botão e adequação visual de ambos os temas | Planejada |
+| 4 — #3 | Persistência, validação e endpoints de cor | Planejada |
+| 5 — #3 | Seletor, mapa/legenda e separação lógica/apresentação | Planejada |
+| 6 — #4 | Logos nas bolhas e fallback | Planejada |
+| 7 — #5 | Identificação do cargo de liderança e dados existentes | Bloqueada pelas decisões de negócio |
+| 8 — #5 | Sincronização nos fluxos de vínculos | Depende da parte 7 |
+| 9 — #5 | Catálogo/preços | Bloqueada pelo esclarecimento do requisito |
+| 10 — #6 | Modelo de solicitações, autorização e contratos | Bloqueada pela definição de abrangência |
+| 11 — #6 | Aprovação/rejeição, auditoria, transações e conflitos | Depende da parte 10 |
+| 12 — #6 | Integração de solicitações por domínio, em entregas separadas | Detalhar após fechar os domínios abrangidos |
+| 13 — #6 | Envio, acompanhamento e revisão administrativa no front | Depende dos contratos aprovados |
+
+### Parte 1 — preparação do front
+
+- Configuração JavaScript/Radix em `components.json`; alias `@/` no Vite, editor e Jest.
+- Tailwind 4 via plugin Vite, com prefixo `tw:`, sem Preflight e com detecção de classes restrita a `src/`.
+- Regras CSS originais preservadas integralmente dentro da camada `legacy`. Tokens semânticos referenciam a paleta existente; nenhum tema claro foi implementado.
+- `Button` do registry oficial como componente inicial de infraestrutura, sem migração de telas. Adaptações: `forwardRef` para React 18, import direto de Slot, cores semânticas sem overrides `dark:` e reset restrito ao componente.
+- Jest separado em projetos `frontend` e `api`, com comandos independentes, preservando as suítes e o setup de React Router 7 incorporados pelo PR #8.
+- Skills React e shadcn instaladas localmente, sem skills de back-end.
+- Revalidação após o PR #8: 11 testes de integração do front aprovados em três suítes, `npm ci` e build aprovados, ambas as auditorias com zero alertas. O CSS original permaneceu integralmente preservado; a comparação dos estilos computados de dez elementos no login também não apresentou diferenças.
+- Apenas os testes do front foram executados nesta preparação; as suítes de API com banco real já haviam sido validadas pelo PR #8. Não foram executadas limpezas de banco durante a revisão manual.
+- Uma primeira tentativa de compilar Vite/Tailwind dentro do sandbox Jest falhou em `module.registerHooks()`. Corrigida executando o build do teste em processo Node separado e revalidada com sucesso.
+- Bloqueio anterior de 27 alertas preexistentes corrigido pelo PR #8. Reexecutar auditorias e testes nesta combinação de dependências, sem remover overrides nem voltar às versões anteriores.
+- Na primeira reconciliação, o npm reaproveitou cópias antigas de `glob`/`minimatch` no `node_modules` local. O lock foi re-resolvido para os overrides e a instalação refeita com `npm ci`; a árvore atual passou em ambas as auditorias com zero alertas.
+- Revisão manual em `http://127.0.0.1:5175`, API na porta 3003, banco `investigativa_foundation_review` e uploads em diretório temporário separado. Front, proxy e login verificados. Credenciais de teste informadas ao responsável na conversa; ambiente somente local, com servidores iniciados por até uma hora.
+- Não há mudança visual intencional ou alternância de tema nesta parte. Conferir login, navegação e telas existentes; o botão de tema pertence às próximas partes da issue #2.
+
+## Diagnóstico inicial (antes da parte 1)
 
 - Monorepo com React 18/Vite/React Router em `src/`, Express 4 em `server/` e um `package.json` na raiz.
 - JavaScript/JSX, Node.js 22+, PostgreSQL (`pg`), JWT em cookie httpOnly, uploads com Multer.
@@ -85,7 +123,7 @@ Nenhuma alteração proposta.
 ### Riscos e decisão pendente
 
 - Riscos: cores fixas, contraste, flash inicial e resets do Tailwind.
-- Decidir tema inicial: escuro ou preferência do sistema. Recomendação: escuro, preservando o comportamento atual.
+- Tema inicial aprovado pelo responsável: escuro, preservando o comportamento atual; preferência posterior será persistida. Não foi aprovada opção adicional de acompanhar o sistema.
 
 ## Issue #3 — Cores das famílias
 

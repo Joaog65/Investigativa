@@ -6,7 +6,7 @@ Documentação do produto: [`PRD.md`](PRD.md)
 
 ## Stack
 
-- **Front-end:** React 18 + Vite 6 + React Router 7 (modo declarativo)
+- **Front-end:** React 18 + Vite 6 + React Router 7 (modo declarativo); shadcn/ui + Tailwind CSS 4 para novos componentes, preservando o CSS legado
 - **Back-end:** Node.js + Express
 - **Banco:** PostgreSQL (driver `pg`)
 - **Uploads:** Multer (JPG/PNG/WEBP, até 5 MB)
@@ -88,6 +88,18 @@ src/
   services/api.js     # cliente HTTP
 ```
 
+## Componentes e estilos do front
+
+- `components.json` configura shadcn/ui para JavaScript, base Radix e componentes em `src/components/ui/`.
+- Alias `@/` aponta para `src/` no Vite, editor e testes.
+- Novos utilitários Tailwind usam prefixo `tw:` (ex.: `tw:flex tw:gap-4`). A detecção de classes é restrita a `src/`.
+- `src/index.css` importa somente tema/utilitários do Tailwind, **sem Preflight**. O CSS original está preservado na camada `legacy`.
+- A ordem das camadas é `theme`, `base`, `legacy`, `components`, `utilities`. Isso permite usar novos utilitários sem colisão de nomes ou resets globais.
+- Tokens semânticos, como `tw:bg-primary`, referenciam as variáveis existentes. Não sobrescreva `--accent`/`--radius-sm` com valores padrão do shadcn.
+- O `Button` inicial tem reset restrito a `[data-slot="button"]`, sem substituir botões legados. Ele mantém `forwardRef` para React 18 e importa apenas o pacote Radix utilizado.
+- Para novos componentes, consultar o registry oficial com `npx shadcn@latest add @shadcn/<componente> --dry-run`, revisar dependências e alterações antes de aplicar. Não executar inicialização que substitua o CSS global.
+- Separar lógica e apresentação dos novos fluxos; componentes puramente visuais, como `Button`, não precisam de hook próprio.
+
 ## Testes de integração e dependências
 
 ```bash
@@ -98,7 +110,7 @@ npm audit
 npm audit --omit=dev
 ```
 
-Os testes do front usam Jest, Testing Library, jsdom e Babel para JSX. Exercitam as páginas, providers e rotas existentes, simulando somente a fronteira HTTP.
+O front usa Jest, Testing Library, jsdom e transformação JSX por Babel, sem migrar para TypeScript. Os testes exercitam páginas, providers e rotas existentes, simulando somente a fronteira HTTP. Também integram o `Button` ao formulário, modal legado e React Router, além de compilar o CSS pelo Vite em processo Node separado, sem gravar artefatos.
 
 Para executar os testes de API:
 
@@ -113,6 +125,8 @@ Antes, configure `TEST_DATABASE_URL` ou `DATABASE_URL_TEST` com um PostgreSQL **
 O teste de runtime inicia API, Vite e preview em portas locais livres, verifica o proxy e as rotas profundas e encerra os servidores. A compilação temporária usa diretório próprio em `node_modules/.cache/`, removido ao final.
 
 Motivos e manutenção dos overrides de segurança: [`docs/dependency-security.md`](docs/dependency-security.md).
+
+Planos e andamento por parte: [`docs/implementation-plans.md`](docs/implementation-plans.md). Skills locais e uso sob demanda: [`docs/recommended-skills.md`](docs/recommended-skills.md).
 
 ## Backup
 

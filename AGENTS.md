@@ -9,7 +9,7 @@ Site para levantamento de informações de famílias para uso estratégico em GT
 - Front-end: React 18, Vite 6, React Router 7 em modo declarativo e JavaScript/JSX.
 - Back-end: Node.js 22+, Express 4 e JavaScript ESM.
 - Persistência: PostgreSQL com driver `pg`; autenticação com JWT em cookie httpOnly.
-- O projeto possui CSS próprio em `src/index.css` e mapa SVG com `d3-force`. shadcn/ui e Tailwind ainda precisam de configuração aprovada.
+- O projeto possui CSS próprio em `src/index.css` e mapa SVG com `d3-force`. shadcn/ui está configurado para JavaScript e Tailwind 4 com prefixo `tw:`, sem Preflight global.
 - Não introduzir TypeScript, ORM, ferramentas de monorepo, microserviços ou reorganização geral sem aprovação.
 
 ## Autorização e escopo
@@ -38,7 +38,7 @@ Site para levantamento de informações de famílias para uso estratégico em GT
 4. **Criar uma branch por feature** a partir da `main` atualizada, preservando o trabalho local. Exemplo: `feat/3-family-colors`. Mudanças documentais independentes também usam branch própria, como `docs/project-guidelines`. Features dependentes devem considerar o merge das anteriores.
 5. **Implementar** somente o escopo aprovado, incluindo documentação e testes aplicáveis.
 6. **Validar** e apresentar ao responsável o resultado, os comandos executados, os testes aprovados e eventuais limitações.
-7. **Disponibilizar a branch para validação manual.** Após as validações automatizadas passarem, executar a versão da branch em trabalho, com os serviços necessários em ambiente isolado. Verificar que o front e a API estão acessíveis antes de informar o endereço.
+7. **Disponibilizar a branch para validação manual.** Após as validações automatizadas passarem, executar a versão da branch em trabalho, com os serviços necessários em ambiente isolado.
 8. **Informar como testar:** branch em execução, link do site, usuário/senha de teste ou instruções de autenticação, roteiro curto das alterações e limitações do ambiente (acesso somente local, portas, prazo de disponibilidade e dados temporários, quando aplicável). Não divulgar credenciais de produção.
 9. **Aguardar validação manual do usuário final e confirmação antes de commit/push e abertura do PR.** Testes automatizados aprovados ou o envio do link não substituem essa confirmação. Se não for possível subir a branch, informar o bloqueio e alinhar uma alternativa com o responsável.
 10. **Após confirmação**, fazer commit/push e abrir pull request para `main`, relacionando a issue e descrevendo escopo, testes e impactos no banco. Não fazer merge automaticamente.
@@ -50,6 +50,7 @@ Todo commit deve seguir Conventional Commits, com mensagem clara (ex.: `feat: ..
 - Priorizar shadcn/ui na criação de novos componentes e gráficos compatíveis.
 - Usar Tailwind nos novos componentes após configuração aprovada. Preservar estilos CSS existentes e a identidade visual; não migrar tudo nem introduzir resets globais com efeitos no legado sem aprovação.
 - Compartilhar tokens de cores/tema entre CSS existente e novos componentes.
+- Manter o CSS legado na camada `legacy`, com utilitários prefixados na camada `utilities`. Resets de novos componentes devem ser restritos a eles; não aplicar o reset padrão de inicialização do shadcn ao projeto inteiro.
 - Separar lógica e apresentação: por exemplo, `LoginPage.jsx` e `useLogin.js`, respeitando a nomenclatura existente.
 - Hooks próprios concentram estado, efeitos e ações da tela/componente. Chamadas HTTP permanecem em `src/services/`; regras de negócio e autorização devem ser garantidas na API.
 - Componentes puramente visuais não precisam de hooks artificiais. Extrair a lógica dos fluxos alterados sem refatorar telas não relacionadas.
@@ -80,7 +81,7 @@ server/modules/<dominio>/
 ## Testes e validação
 
 - Criar apenas testes de integração, assegurando o comportamento real das features. Não criar testes unitários.
-- API: manter Jest e Supertest, com PostgreSQL exclusivo de testes. Front: Jest, Testing Library, jsdom e Babel para JSX; testes integram as páginas/providers reais e simulam apenas a fronteira HTTP.
+- API: manter Jest e Supertest, com PostgreSQL exclusivo de testes. Front: Jest, Testing Library, jsdom e Babel para JSX, com alias `@/` apontando para `src/`; testes integram as páginas/providers reais e simulam apenas a fronteira HTTP.
 - Usar `npm run test:integration:frontend` ou `npm run test:integration:api` para selecionar a camada. `npm run test:integration` executa ambos os projetos; verificar isolamento do banco antes da execução.
 - Usar banco e diretório de uploads exclusivos de testes; nunca limpar dados de desenvolvimento ou produção.
 - Atenção: a suíte atual de produtos executa `TRUNCATE` na preparação e é ignorada sem `TEST_DATABASE_URL` ou `DATABASE_URL_TEST`. Verificar isolamento antes de executá-la.

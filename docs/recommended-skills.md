@@ -2,7 +2,16 @@
 
 ## Status
 
-Sugestões pesquisadas em 08/12/2026. **Nenhuma instalação foi autorizada ou executada nesta etapa documental.**
+Sugestões pesquisadas em 08/12/2026. Na etapa documental não houve instalações; posteriormente o responsável aprovou a preparação do front e a instalação local das skills React e shadcn.
+
+Instaladas em `.agents/skills/`, para uso pelo OpenCode no projeto:
+
+- `vercel-react-best-practices`, origem `vercel-labs/agent-skills`, após revisão de `SKILL.md`.
+- `shadcn`, origem `shadcn-ui/ui`, após revisão de `SKILL.md` e dos comandos declarados. O alerta de auditoria foi apresentado antes da aprovação.
+
+Foi usado `skills@1.4.0`, compatível com o Node.js 22.16.0 disponível. O CLI `skills@1.10.1` declara Node.js >=22.20.0, por isso não foi usado para a instalação. Nenhuma alteração global do Node ou de skills foi realizada. O conteúdo instalado fica versionável no repositório.
+
+Skills de Node.js, arquitetura e PostgreSQL continuam **apenas recomendadas**, sem instalação nesta etapa.
 
 Antes de instalar, revisar o conteúdo atual, os comandos executáveis e a compatibilidade. Escolher explicitamente o destino e o escopo da instalação; não instalar globalmente nem aceitar alterações automaticamente sem autorização.
 
@@ -48,11 +57,18 @@ Exemplos TypeScript não autorizam migrar a linguagem. Sugestões de testes unit
 
 A skill da Supabase também contém boas práticas gerais de PostgreSQL e não exige usar Supabase. Aplicar apenas o que fizer sentido ao banco atual com driver `pg`; não introduzir RLS ou serviços adicionais automaticamente.
 
-## Comandos propostos, somente após autorização
+## Instalação local aprovada do front
 
 ```powershell
-npx skills add vercel-labs/agent-skills --skill vercel-react-best-practices
-npx skills add shadcn-ui/ui --skill shadcn
+npx --yes skills@1.4.0 add vercel-labs/agent-skills --skill vercel-react-best-practices --agent opencode --yes
+npx --yes skills@1.4.0 add shadcn-ui/ui --skill shadcn --agent opencode --yes
+```
+
+As flags de confirmação foram usadas somente após autorização explícita das duas skills e do destino local. Instalar não significa carregar todo o conteúdo no contexto: carregar a skill pertinente e ler apenas as referências necessárias.
+
+## Comandos propostos para back-end, somente após autorização
+
+```powershell
 npx skills add wshobson/agents --skill nodejs-backend-patterns
 npx skills add wshobson/agents --skill architecture-patterns
 npx skills add supabase/agent-skills --skill supabase-postgres-best-practices

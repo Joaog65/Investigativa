@@ -19,6 +19,9 @@ export default {
           },
         ],
       },
+      moduleNameMapper: {
+        '^@/(.*)$': '<rootDir>/src/$1',
+      },
       setupFiles: ['<rootDir>/tests/setup/browser-globals.js'],
       setupFilesAfterEnv: ['<rootDir>/tests/setup/frontend.js'],
     },

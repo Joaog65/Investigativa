@@ -6,6 +6,8 @@ Correção aprovada pelo responsável após a preparação do front encontrar 27
 
 Branch: `fix/dependency-security`, criada a partir da `main` em worktree isolada. A preparação de shadcn/Tailwind permanece preservada na branch `chore/frontend-foundation`, no checkout original, sem ser incluída nesta entrega.
 
+Publicada e integrada à `main` pelo [PR #8](https://github.com/Joaog65/Investigativa/pull/8), com merge autorizado pelo responsável. A preparação do front foi retomada depois dessa integração.
+
 Sem mudanças de schema, novos endpoints, migrações de dados existentes, React 19, Express 5, ORM, TypeScript ou SSR. Commit, push, PR e merge continuam sujeitos à autorização.
 
 ## Alterações
@@ -58,7 +60,7 @@ Foi criado um cluster PostgreSQL temporário e exclusivo em `C:\Users\nadad\AppD
 - `npm run build`: aprovado com Vite 6.4.6.
 - `git diff --check`: aprovado.
 - A cobertura é parcial e não representa cobertura completa do produto; esta entrega valida os fluxos de regressão descritos acima.
-- Implementação local concluída, disponibilizada para revisão manual e publicação autorizada pelo responsável (commit/push/PR). Nenhum merge autorizado por esta etapa.
+- Implementação concluída, disponibilizada para revisão manual e publicada após autorização do responsável; merge do PR #8 autorizado posteriormente e concluído.
 - Branch disponibilizada para revisão manual em `http://127.0.0.1:5174`, com API na porta 3002 e banco temporário isolado. Credenciais de teste foram informadas ao responsável na conversa. Front e healthcheck da API pelo proxy responderam corretamente.
 - O responsável determinou que disponibilizar a branch e informar como entrar passa a ser etapa obrigatória antes de solicitar commit/push/PR; fluxo registrado em `AGENTS.md`.
 - Após merge autorizado desta correção, reconciliar as dependências e o setup de testes da preparação do front com a `main` atualizada e revalidar essa parte separadamente.
