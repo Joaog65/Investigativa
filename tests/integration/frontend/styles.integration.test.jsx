@@ -39,4 +39,12 @@ describe('Integração Vite + Tailwind + CSS legado', () => {
     expect(css).not.toContain('button,input,optgroup,select,textarea');
     expect(css).not.toContain('img,svg,video,canvas,audio,iframe,embed,object');
   });
+
+  test('compartilha tokens de tema com utilitários e mapa sem remover paleta escura', () => {
+    expect(css).toContain('--bg-base:#07080b');
+    expect(css).toContain('data-theme=light');
+    expect(css).toContain('--bg-base:#f5f6f8');
+    expect(css).toContain('--map-alliance:');
+    expect(css).toContain('background-color:var(--accent)');
+  });
 });

@@ -1,30 +1,34 @@
 import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import {
+  Archive, CircleUserRound, GitCompareArrows, LayoutDashboard,
+  Map, Network, Package, Settings, Shield, Users, UsersRound,
+} from 'lucide-react';
 
 const GROUPS = [
   {
     label: 'Investigação',
     items: [
-      { to: '/familias', label: 'Famílias', icon: '◈' },
-      { to: '/membros', label: 'Membros', icon: '◉' },
-      { to: '/relacoes', label: 'Relações', icon: '⇄' },
-      { to: '/cargos', label: 'Cargos', icon: '☰' },
+      { to: '/familias', label: 'Famílias', icon: UsersRound },
+      { to: '/membros', label: 'Membros', icon: Users },
+      { to: '/relacoes', label: 'Relações', icon: GitCompareArrows },
+      { to: '/cargos', label: 'Cargos', icon: Shield },
     ],
   },
   {
     label: 'Fase 2',
     items: [
-      { to: '/produtos', label: 'Produtos', icon: '▣' },
-      { to: '/investigacoes', label: 'Investigações', icon: '✦' },
-      { to: '/mapa', label: 'Mapa de relações', icon: '⌖' },
+      { to: '/produtos', label: 'Produtos', icon: Package },
+      { to: '/investigacoes', label: 'Investigações', icon: Network },
+      { to: '/mapa', label: 'Mapa de relações', icon: Map },
     ],
   },
   {
     label: 'Sistema',
     items: [
-      { to: '/arquivo', label: 'Arquivo', icon: '▤' },
-      { to: '/perfil', label: 'Meu perfil', icon: '○' },
-      { to: '/configuracoes/usuarios', label: 'Usuários', icon: '⚙', adminOnly: true },
+      { to: '/arquivo', label: 'Arquivo', icon: Archive },
+      { to: '/perfil', label: 'Meu perfil', icon: CircleUserRound },
+      { to: '/configuracoes/usuarios', label: 'Usuários', icon: Settings, adminOnly: true },
     ],
   },
 ];
@@ -57,7 +61,7 @@ export default function Sidebar({ open, onClose }) {
         <nav className="sidebar__nav">
           <div className="sidebar__group">
             <NavLink to="/" end className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`} onClick={onClose}>
-              <span>▦</span> Dashboard
+              <LayoutDashboard size={18} aria-hidden="true" /> Dashboard
             </NavLink>
           </div>
 
@@ -69,7 +73,7 @@ export default function Sidebar({ open, onClose }) {
                 .map((item) =>
                   item.disabled ? (
                     <span key={item.to} className="sidebar__link sidebar__link--disabled" title="Disponível em breve">
-                      <span>{item.icon}</span> {item.label}
+                       <item.icon size={18} aria-hidden="true" /> {item.label}
                     </span>
                   ) : (
                     <NavLink
@@ -78,7 +82,7 @@ export default function Sidebar({ open, onClose }) {
                       className={({ isActive }) => `sidebar__link${isActive ? ' sidebar__link--active' : ''}`}
                       onClick={onClose}
                     >
-                      <span>{item.icon}</span> {item.label}
+                       <item.icon size={18} aria-hidden="true" /> {item.label}
                     </NavLink>
                   )
                 )}

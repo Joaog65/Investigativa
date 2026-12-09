@@ -14,7 +14,7 @@
   --color-popover: var(--bg-raised);
   --color-popover-foreground: var(--text-primary);
   --color-primary: var(--accent);
-  --color-primary-foreground: #fff;
+  --color-primary-foreground: var(--on-accent);
   --color-secondary: var(--bg-raised);
   --color-secondary-foreground: var(--text-primary);
   --color-muted: var(--bg-surface);
@@ -22,7 +22,7 @@
   --color-accent: var(--bg-raised);
   --color-accent-foreground: var(--text-primary);
   --color-destructive: var(--danger);
-  --color-destructive-foreground: #fff;
+  --color-destructive-foreground: var(--on-accent);
   --color-border: var(--border);
   --color-input: var(--border-strong);
   --color-ring: var(--accent);
@@ -34,6 +34,7 @@
 
 @layer legacy {
 :root {
+  color-scheme: dark;
   --bg-base: #07080b;
   --bg-surface: #0d0f14;
   --bg-panel: #12151c;
@@ -44,6 +45,7 @@
   --text-secondary: #8f95a3;
   --text-muted: #5c6270;
   --accent: #e5484d;
+  --on-accent: #fff;
   --accent-hover: #ff6166;
   --accent-dim: rgba(229, 72, 77, 0.14);
   --danger: #e5484d;
@@ -55,6 +57,9 @@
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   --font-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --map-alliance: #ff6166;
+  --map-rivalry: #e5484d;
+  --map-neutral: #8f95a3;
 }
 
 * { box-sizing: border-box; }
@@ -947,6 +952,46 @@ textarea { resize: vertical; min-height: 80px; }
   color: var(--text-secondary);
   font-size: 12px;
 }
+
+/* Apenas tokens e exceções de contraste: as regras legadas escuras acima permanecem. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-base: #f5f6f8;
+  --bg-surface: #eef0f3;
+  --bg-panel: #ffffff;
+  --bg-raised: #e4e8ee;
+  --border: #d4d9e2;
+  --border-strong: #aeb7c5;
+  --text-primary: #202631;
+  --text-secondary: #485365;
+  --text-muted: #586477;
+  --accent: #ac2630;
+  --accent-hover: #8e1d27;
+  --accent-dim: rgba(172, 38, 48, 0.11);
+  --danger: #ac2630;
+  --danger-hover: #8e1d27;
+  --success: #47566b;
+  --warning: #825700;
+  --shadow: 0 8px 24px rgba(28, 39, 56, 0.14);
+  --map-alliance: #9e2530;
+  --map-rivalry: #b0222b;
+  --map-neutral: #485365;
+}
+
+:root[data-theme="light"] .button:hover { background: var(--border); }
+:root[data-theme="light"] .button--primary:hover { background: var(--accent-hover); }
+:root[data-theme="light"] .button--ghost:hover { background: var(--bg-panel); }
+:root[data-theme="light"] .badge--ativa,
+:root[data-theme="light"] .badge--ativo,
+:root[data-theme="light"] .badge--rivalidade,
+:root[data-theme="light"] .badge--vigente,
+:root[data-theme="light"] .badge--admin { color: var(--accent); background: var(--accent-dim); }
+:root[data-theme="light"] .notification--error { color: var(--danger); }
+:root[data-theme="light"] .notification--warning { color: var(--warning); }
+:root[data-theme="light"] .login-card__classification { color: var(--accent); }
+:root[data-theme="light"] .password-input__toggle:hover { background: var(--bg-raised); }
+:root[data-theme="light"] .lightbox { color-scheme: dark; --text-primary: #eceef2; --text-secondary: #d4d8e0; }
+:root[data-theme="light"] .lightbox__nav { border-color: #777f8d; }
 }
 
 /* Reset restrito ao novo Button: sem alterar controles ou links legados. */

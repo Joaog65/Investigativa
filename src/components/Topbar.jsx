@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Avatar } from './Sidebar';
 import { useAuth } from '../context/AuthContext';
+import { Menu, Search } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
 
 export default function Topbar({ onMenuClick }) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
-  const location = useLocation();
   const { user } = useAuth();
 
   const handleSubmit = (event) => {
@@ -19,10 +20,10 @@ export default function Topbar({ onMenuClick }) {
 
   return (
     <header className="topbar">
-      <button className="topbar__menu" onClick={onMenuClick} aria-label="Abrir menu">☰</button>
+      <button className="topbar__menu" onClick={onMenuClick} aria-label="Abrir menu"><Menu aria-hidden="true" size={18} /></button>
 
       <form className="topbar__search" onSubmit={handleSubmit}>
-        <span className="topbar__search-icon">⌕</span>
+        <Search className="topbar__search-icon" size={16} aria-hidden="true" />
         <input
           type="search"
           placeholder="Buscar famílias, membros, produtos, IDs..."
@@ -33,6 +34,7 @@ export default function Topbar({ onMenuClick }) {
       </form>
 
       <div className="topbar__spacer" />
+      <ThemeToggle />
       <Link to="/perfil" className="topbar__avatar" title="Meu perfil">
         <span className="topbar__user-name">{user?.nickname || user?.display_name}</span>
         <Avatar user={user} size="sm" />
