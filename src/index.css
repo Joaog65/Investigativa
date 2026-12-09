@@ -1,3 +1,38 @@
+/* Sem Preflight: o CSS legado permanece intacto; novas classes usam tw:. */
+@layer theme, base, legacy, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(tw);
+@import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
+@source "./";
+
+/* Tokens semânticos do shadcn apontam para a paleta existente.
+   Não redefinir --accent ou --radius-sm, já usados pelo legado. */
+@theme inline {
+  --color-background: var(--bg-base);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--bg-panel);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--bg-raised);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--accent);
+  --color-primary-foreground: #fff;
+  --color-secondary: var(--bg-raised);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--bg-surface);
+  --color-muted-foreground: var(--text-secondary);
+  --color-accent: var(--bg-raised);
+  --color-accent-foreground: var(--text-primary);
+  --color-destructive: var(--danger);
+  --color-destructive-foreground: #fff;
+  --color-border: var(--border);
+  --color-input: var(--border-strong);
+  --color-ring: var(--accent);
+  --radius-sm: var(--radius-sm);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer legacy {
 :root {
   --bg-base: #07080b;
   --bg-surface: #0d0f14;
@@ -911,4 +946,22 @@ textarea { resize: vertical; min-height: 80px; }
 .category-card__count {
   color: var(--text-secondary);
   font-size: 12px;
+}
+}
+
+/* Reset restrito ao novo Button: sem alterar controles ou links legados. */
+@layer components {
+  [data-slot="button"] {
+    appearance: none;
+    border: 0 solid var(--border);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  [data-slot="button"]:disabled {
+    cursor: default;
+  }
 }

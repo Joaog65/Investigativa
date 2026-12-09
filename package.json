@@ -30,7 +30,10 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@radix-ui/react-slot": "^1.2.4",
     "bcryptjs": "^3.0.3",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "d3-force": "^3.0.1",
@@ -47,6 +50,7 @@
   "devDependencies": {
     "@babel/core": "^7.29.17",
     "@babel/preset-react": "^7.29.17",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
@@ -59,6 +63,7 @@
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "supertest": "^7.3.2",
+    "tailwindcss": "^4.3.5",
     "vite": "^6.4.6"
   },
   "overrides": {
