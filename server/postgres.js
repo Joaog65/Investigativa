@@ -18,8 +18,14 @@ function postgresSql(sql) {
 }
 
 function query(sql, values = []) {
-  const client = transactionContext.getStore();
+  const client = transactionContext.getStore()?.client;
   return (client ?? pool).query(postgresSql(sql), values);
+}
+
+export function afterCommit(callback) {
+  const context = transactionContext.getStore();
+  if (context) context.afterCommit.push(callback);
+  else callback();
 }
 
 export const db = {
@@ -45,11 +51,17 @@ export const db = {
   },
   transaction(callback) {
     return async (...args) => {
+      // Uma operação de aprovação pode chamar casos de uso legados que já abrem transação.
+      if (transactionContext.getStore()) return callback(...args);
       const client = await pool.connect();
       try {
         await client.query('BEGIN');
-        const result = await transactionContext.run(client, () => callback(...args));
+        const context = { client, afterCommit: [] };
+        const result = await transactionContext.run(context, () => callback(...args));
         await client.query('COMMIT');
+        for (const action of context.afterCommit) {
+          try { action(); } catch (error) { console.error('Falha ao limpar arquivo após commit:', error); }
+        }
         return result;
       } catch (error) {
         await client.query('ROLLBACK');

@@ -8,6 +8,8 @@ import {
   deleteProductCategory,
 } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import PendingChangeBadge from '../components/PendingChangeBadge';
+import { useModuleChanges, pendingFor } from '../hooks/useModuleChanges';
 
 export default function ProductsPage() {
   const { notifyError, notifySuccess } = useToast();
@@ -20,6 +22,11 @@ export default function ProductsPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [categoryName, setCategoryName] = useState('');
   const [savingCategory, setSavingCategory] = useState(false);
+  const { changes, error: changesError } = useModuleChanges('products');
+  const newCategories = changes.filter((change) => change.operation === 'POST /products/categories');
+  const newProducts = changes.filter((change) =>
+    change.operation === 'POST /products/' && Number(change.payload.category_id) === selectedCategoryId
+  );
 
   const loadCategories = () => {
     fetchProductCategories().then(setCategories).catch((err) => notifyError(err.message));
@@ -93,6 +100,7 @@ export default function ProductsPage() {
           <span>Categorias</span>
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{categories.length} cadastrada(s)</span>
         </div>
+        {changesError && <div role="alert" className="notification notification--error">{changesError}</div>}
         <form onSubmit={handleCreateCategory} style={{ display: 'flex', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
           <input
             placeholder="Nova categoria (ex.: Munições, Fuzis...)"
@@ -105,13 +113,19 @@ export default function ProductsPage() {
           </button>
         </form>
 
-        {categories.length === 0 ? (
+        {categories.length === 0 && newCategories.length === 0 ? (
           <div className="empty-state" style={{ padding: '20px 10px' }}>
             <h3>Nenhuma categoria cadastrada</h3>
             <p>Cadastre uma categoria para começar a organizar os produtos.</p>
           </div>
         ) : (
           <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))' }}>
+            {newCategories.map((change) => (
+              <div className="category-card" key={`proposal-${change.id}`}>
+                <div className="category-card__name">{change.payload.name || 'Nova categoria'}</div>
+                <PendingChangeBadge change={change} />
+              </div>
+            ))}
             {categories.map((category) => (
               <button
                 type="button"
@@ -120,6 +134,9 @@ export default function ProductsPage() {
                 onClick={() => setSelectedCategoryId(category.id)}
               >
                 <div className="category-card__name">{category.name}</div>
+                {pendingFor(changes.filter((change) => change.operation.includes('/categories/')), category.id).map((change) =>
+                  <PendingChangeBadge change={change} key={change.id} />
+                )}
                 <div className="category-card__count">{category.product_count} produto(s)</div>
               </button>
             ))}
@@ -152,7 +169,7 @@ export default function ProductsPage() {
           {error && <div className="notification notification--error">{error}</div>}
           {loading ? (
             <div className="loading"><div><div className="spinner" style={{ margin: '0 auto 10px' }} />Carregando...</div></div>
-          ) : products.length === 0 ? (
+          ) : products.length === 0 && newProducts.length === 0 ? (
             <div className="panel">
               <div className="empty-state">
                 <h3>Nenhum produto nesta categoria</h3>
@@ -162,6 +179,15 @@ export default function ProductsPage() {
             </div>
           ) : (
             <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
+              {newProducts.map((change) => (
+                <div className="product-card" key={`proposal-${change.id}`}>
+                  <div className="product-card__body">
+                    <strong>{change.payload.name || 'Novo produto'}</strong>
+                    <PendingChangeBadge change={change} />
+                    {change.payload.price_street ? <span>Preço de pista: R$ {change.payload.price_street}</span> : null}
+                  </div>
+                </div>
+              ))}
               {products.map((product) => (
                 <div className="product-card" key={product.id}>
                   <div
@@ -172,6 +198,9 @@ export default function ProductsPage() {
                   </div>
                   <div className="product-card__body">
                     <div className="product-card__name">{product.name}</div>
+                    {pendingFor(changes.filter((change) => !change.operation.includes('/categories/')), product.id).map((change) =>
+                      <PendingChangeBadge change={change} key={change.id} />
+                    )}
                     {product.price_street && <div className="product-card__price">Pista: R$ {product.price_street}</div>}
                     {product.price_partner && (
                       <div className="product-card__price" style={{ color: 'var(--text-secondary)', fontSize: 13 }}>

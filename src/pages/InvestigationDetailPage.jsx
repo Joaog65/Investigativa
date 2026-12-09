@@ -10,6 +10,8 @@ import StatusBadge from '../components/StatusBadge';
 import ConfirmModal from '../components/ConfirmModal';
 import Lightbox from '../components/Lightbox';
 import { useToast } from '../context/ToastContext';
+import { useModuleChanges } from '../hooks/useModuleChanges';
+import PendingChangeNotice from '../components/PendingChangeNotice';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -20,6 +22,7 @@ function formatDate(value) {
 export default function InvestigationDetailPage() {
   const { id } = useParams();
   const { notifyError, notifySuccess } = useToast();
+  const { changes } = useModuleChanges('investigations');
 
   const [investigation, setInvestigation] = useState(null);
   const [error, setError] = useState('');
@@ -161,6 +164,15 @@ export default function InvestigationDetailPage() {
           {isArchived && <button className="button button--primary" onClick={handleRestore}>Restaurar</button>}
         </div>
       </div>
+      <PendingChangeNotice
+        changes={changes.filter((change) =>
+          Number(change.params?.id) === Number(id) ||
+          investigation.attachments.some((attachment) => attachment.id === Number(change.params?.attachmentId)) ||
+          investigation.notes.some((note) => note.id === Number(change.params?.noteId)) ||
+          investigation.involved.some((link) => link.id === Number(change.params?.linkId))
+        )}
+        label="Mudança nesta investigação"
+      />
 
       {isArchived && (
         <div className="notification notification--warning">Este caso está <strong>arquivado</strong>.</div>

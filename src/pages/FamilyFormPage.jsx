@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { createFamily, updateFamily, fetchFamily, fetchMembers, uploadFamilyLogo } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function FamilyFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const { notifyError, notifySuccess } = useToast();
+  const { user } = useAuth();
 
   const [form, setForm] = useState({
     name: '',
@@ -22,6 +24,7 @@ export default function FamilyFormPage() {
     vice_leader_member_id: '',
   });
   const [logoFile, setLogoFile] = useState(null);
+  const [initialForm, setInitialForm] = useState(null);
   const [logoPreview, setLogoPreview] = useState('');
   const [eligibleMembers, setEligibleMembers] = useState([]);
   const [loading, setLoading] = useState(isEdit);
@@ -38,7 +41,7 @@ export default function FamilyFormPage() {
     if (!isEdit) return;
     fetchFamily(id)
       .then((family) => {
-        setForm({
+        const loaded = {
           name: family.name || '',
           description: family.description || '',
           territory: family.territory || '',
@@ -49,7 +52,9 @@ export default function FamilyFormPage() {
           location_notes: family.location_notes || '',
           leader_member_id: family.leader_member_id || '',
           vice_leader_member_id: family.vice_leader_member_id || '',
-        });
+        };
+        setForm(loaded);
+        setInitialForm(loaded);
         if (family.logo_path) setLogoPreview(family.logo_path);
       })
       .catch((err) => setError(err.message))
@@ -71,6 +76,20 @@ export default function FamilyFormPage() {
 
     if (!form.name.trim()) {
       setError('O nome da família é obrigatório.');
+      return;
+    }
+
+    if (logoFile && user?.role !== 'admin') {
+      if (!isEdit || JSON.stringify(form) !== JSON.stringify(initialForm)) {
+        setError('Envie o cadastro ou as alterações sem logotipo; após a aprovação, solicite o logotipo separadamente.');
+        return;
+      }
+      try {
+        await uploadFamilyLogo(id, logoFile);
+      } catch (err) {
+        setError(err.message);
+        notifyError(err.message);
+      }
       return;
     }
 

@@ -7,6 +7,8 @@ import {
 import StatusBadge from '../components/StatusBadge';
 import ConfirmModal from '../components/ConfirmModal';
 import { useToast } from '../context/ToastContext';
+import { useModuleChanges } from '../hooks/useModuleChanges';
+import PendingChangeNotice from '../components/PendingChangeNotice';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -16,6 +18,7 @@ function formatDate(value) {
 export default function RelationDetailPage() {
   const { id } = useParams();
   const { notifyError, notifySuccess } = useToast();
+  const { changes } = useModuleChanges('relations');
 
   const [relation, setRelation] = useState(null);
   const [error, setError] = useState('');
@@ -108,6 +111,13 @@ export default function RelationDetailPage() {
           {relation.archived_at && <button className="button button--primary" onClick={handleRestore}>Restaurar</button>}
         </div>
       </div>
+      <PendingChangeNotice
+        changes={changes.filter((change) =>
+          Number(change.params?.id) === Number(id) ||
+          relation.attachments.some((attachment) => attachment.id === Number(change.params?.attachmentId))
+        )}
+        label="Mudança nesta relação"
+      />
 
       {relation.archived_at && (
         <div className="notification notification--warning">Este registro está <strong>arquivado</strong>.</div>

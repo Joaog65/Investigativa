@@ -13,7 +13,8 @@ export function ToastProvider({ children }) {
     }, 4200);
   }, []);
 
-  const notifyError = useCallback((message) => notify(message, 'error'), [notify]);
+  const notifyError = useCallback((message) =>
+    notify(message, message === 'Solicitação enviada. Aguardando confirmação do administrador.' ? 'success' : 'error'), [notify]);
   const notifySuccess = useCallback((message) => notify(message, 'success'), [notify]);
 
   return (

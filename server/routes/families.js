@@ -332,6 +332,54 @@ router.delete('/attachments/:attachmentId', async (request, response) => {
   return response.json({ ok: true });
 });
 
+async function archiveFamilyRecord(familyId) {
+  await db.prepare(`
+    UPDATE family_memberships
+    SET left_on = to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD'), leave_reason = COALESCE(leave_reason, 'outro'),
+        notes = COALESCE(notes, '') || ' [Vínculo encerrado: família arquivada]'
+    WHERE family_id = ? AND left_on IS NULL
+  `).run(familyId);
+  await db.prepare(`
+    UPDATE relations SET is_active = 0
+    WHERE (family_a_id = ? OR family_b_id = ?) AND is_active = 1 AND archived_at IS NULL
+  `).run(familyId, familyId);
+  await db.prepare("UPDATE families SET archived_at = to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'), updated_at = to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') WHERE id = ?").run(familyId);
+}
+
+// Exclusão: manter histórico quando houver qualquer registro vinculado.
+router.delete('/:id', async (request, response) => {
+  const familyId = sanitizeId(request.params.id);
+  if (!familyId) return response.status(400).json({ message: 'Identificador inválido.' });
+  const family = await db.prepare('SELECT * FROM families WHERE id = ? AND archived_at IS NULL').get(familyId);
+  if (!family) return response.status(404).json({ message: 'Família não encontrada ou já arquivada.' });
+  const remove = db.transaction(async () => {
+    const locked = await db.prepare('SELECT * FROM families WHERE id = ? AND archived_at IS NULL FOR UPDATE').get(familyId);
+    if (!locked) return null;
+    const related = await db.prepare(`
+    SELECT
+      EXISTS(SELECT 1 FROM family_memberships WHERE family_id = ?) OR
+      EXISTS(SELECT 1 FROM relations WHERE family_a_id = ? OR family_b_id = ?) OR
+      EXISTS(SELECT 1 FROM family_products WHERE family_id = ?) OR
+      EXISTS(SELECT 1 FROM family_vehicles WHERE family_id = ?) OR
+      EXISTS(SELECT 1 FROM investigations WHERE family_id = ?) OR
+      EXISTS(SELECT 1 FROM attachments WHERE entity_type = 'family' AND entity_id = ?) AS linked
+    `).get(familyId, familyId, familyId, familyId, familyId, familyId, familyId);
+
+    if (related.linked) {
+      await archiveFamilyRecord(familyId);
+      await logAudit(request.user.id, 'archive', 'family', familyId, locked.name, 'Exclusão solicitada; registros relacionados preservados.');
+    } else {
+      await db.prepare('DELETE FROM families WHERE id = ?').run(familyId);
+      removeUploadFile(locked.logo_path);
+      await logAudit(request.user.id, 'delete', 'family', familyId, locked.name, 'Família sem registros relacionados excluída.');
+    }
+    return related.linked;
+  });
+  const archived = await remove();
+  if (archived === null) return response.status(409).json({ message: 'Família já excluída ou arquivada.' });
+  return response.json({ ok: true, archived });
+});
+
 router.post('/:id/archive', async (request, response) => {
   const familyId = sanitizeId(request.params.id);
   if (!familyId) return response.status(400).json({ message: 'Identificador inválido.' });
@@ -341,23 +389,7 @@ router.post('/:id/archive', async (request, response) => {
 
   const reason = String(request.body?.reason || '').trim();
 
-  const archive = db.transaction(async () => {
-    // RN-08: encerra vínculos ativos
-    await db.prepare(`
-      UPDATE family_memberships
-      SET left_on = to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD'), leave_reason = COALESCE(leave_reason, 'outro'),
-          notes = COALESCE(notes, '') || ' [Vínculo encerrado: família arquivada]'
-      WHERE family_id = ? AND left_on IS NULL
-    `).run(familyId);
-
-    // Encerra relações vigentes (RN-06)
-    await db.prepare(`
-      UPDATE relations SET is_active = 0
-      WHERE (family_a_id = ? OR family_b_id = ?) AND is_active = 1 AND archived_at IS NULL
-    `).run(familyId, familyId);
-
-    await db.prepare("UPDATE families SET archived_at = to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'), updated_at = to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') WHERE id = ?").run(familyId);
-  });
+  const archive = db.transaction(() => archiveFamilyRecord(familyId));
   await archive();
 
   await logAudit(
