@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchArchive, restoreFamily, restoreMember, restoreRole, restoreRelation, restoreInvestigation } from '../services/api';
 import { useToast } from '../context/ToastContext';
+import { useModuleChanges } from '../hooks/useModuleChanges';
+import PendingChangeBadge from '../components/PendingChangeBadge';
 
 const TYPE_LABELS = { alianca: 'Aliança', rivalidade: 'Rivalidade', neutralidade: 'Neutralidade' };
 
@@ -15,6 +17,10 @@ export default function ArchivePage() {
   const [error, setError] = useState('');
   const [tab, setTab] = useState('families');
   const { notifyError, notifySuccess } = useToast();
+  const { changes } = useModuleChanges(null);
+  const restoration = (module, id) => changes
+    .filter((change) => change.operation === `POST /${module}/:id/restore` && Number(change.params?.id) === Number(id))
+    .map((change) => <PendingChangeBadge change={change} key={change.id} />);
 
   const load = () => {
     fetchArchive().then(setData).catch((err) => setError(err.message));
@@ -70,6 +76,7 @@ export default function ArchivePage() {
             <div className="result-item" key={family.id}>
               <div>
                 <Link to={`/familias/${family.id}`}><strong>{family.name}</strong></Link>
+                {restoration('families', family.id)}
                 <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>
                   arquivada em {formatDate(family.archived_at)}
                   {family.archived_info && <> · por {family.archived_info.user_name || 'sistema'}{family.archived_info.detail ? ` · ${family.archived_info.detail}` : ''}</>}
@@ -87,6 +94,7 @@ export default function ArchivePage() {
             <div className="result-item" key={member.id}>
               <div>
                 <Link to={`/membros/${member.id}`}><strong>{member.nickname}</strong></Link>
+                {restoration('members', member.id)}
                 <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>
                   arquivado em {formatDate(member.archived_at)}
                   {member.archived_info && <> · por {member.archived_info.user_name || 'sistema'}{member.archived_info.detail ? ` · ${member.archived_info.detail}` : ''}</>}
@@ -107,6 +115,7 @@ export default function ArchivePage() {
                 <Link to={`/relacoes/${relation.id}`}>
                   <strong>{relation.family_a_name}</strong> ⇄ <strong>{relation.family_b_name}</strong>
                 </Link>
+                {restoration('relations', relation.id)}
                 <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>arquivada em {formatDate(relation.archived_at)}</div>
               </div>
               <button className="button button--sm" style={{ marginLeft: 'auto' }} onClick={() => handleRestore(restoreRelation, relation.id, 'Relação')}>
@@ -121,6 +130,7 @@ export default function ArchivePage() {
             <div className="result-item" key={role.id}>
               <div>
                 <strong>{role.name}</strong>
+                {restoration('roles', role.id)}
                 <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>arquivado em {formatDate(role.archived_at)}</div>
               </div>
               <button className="button button--sm" style={{ marginLeft: 'auto' }} onClick={() => handleRestore(restoreRole, role.id, 'Cargo')}>
@@ -136,6 +146,7 @@ export default function ArchivePage() {
               <div>
                 <span className="badge badge--encerrada">{investigation.status}</span>{' '}
                 <Link to={`/investigacoes/${investigation.id}`}><strong>{investigation.title}</strong></Link>
+                {restoration('investigations', investigation.id)}
                 <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>
                   arquivada em {formatDate(investigation.archived_at)}
                   {investigation.archived_info && <> · por {investigation.archived_info.user_name || 'sistema'}</>}

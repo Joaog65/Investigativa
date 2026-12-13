@@ -4,6 +4,8 @@ import { fetchMember, archiveMember, restoreMember, closeMembership, updateMembe
 import StatusBadge from '../components/StatusBadge';
 import ConfirmModal from '../components/ConfirmModal';
 import { useToast } from '../context/ToastContext';
+import { useModuleChanges } from '../hooks/useModuleChanges';
+import PendingChangeNotice from '../components/PendingChangeNotice';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -15,6 +17,7 @@ const REASON_LABELS = { saiu: 'Saiu', expulso: 'Expulso', desapareceu: 'Desapare
 export default function MemberDetailPage() {
   const { id } = useParams();
   const { notifyError, notifySuccess } = useToast();
+  const { changes } = useModuleChanges('members');
 
   const [member, setMember] = useState(null);
   const [error, setError] = useState('');
@@ -105,6 +108,13 @@ export default function MemberDetailPage() {
           {isArchived && <button className="button button--primary" onClick={handleRestore}>Restaurar</button>}
         </div>
       </div>
+      <PendingChangeNotice
+        changes={changes.filter((change) =>
+          Number(change.params?.id) === Number(id) ||
+          member.memberships.some((link) => link.id === Number(change.params?.membershipId))
+        )}
+        label="Mudança neste membro ou vínculo"
+      />
 
       {isArchived && (
         <div className="notification notification--warning">

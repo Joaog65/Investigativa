@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchFamilies } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
+import PendingChangeBadge from '../components/PendingChangeBadge';
+import { useModuleChanges, pendingCreates, pendingFor } from '../hooks/useModuleChanges';
 
 export default function FamiliesPage() {
   const [families, setFamilies] = useState([]);
@@ -9,6 +11,11 @@ export default function FamiliesPage() {
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ status: 'ativas', search: '', sort: 'name' });
   const [view, setView] = useState('cards');
+  const { changes, error: changesError } = useModuleChanges('families');
+  const created = pendingCreates(changes, 'families').filter((change) =>
+    (!filters.search || `${change.payload.name || ''} ${change.payload.territory || ''}`.toLocaleLowerCase('pt-BR').includes(filters.search.toLocaleLowerCase('pt-BR'))) &&
+    (filters.status === 'all' || filters.status === 'ativas' || change.payload.status === filters.status)
+  );
 
   useEffect(() => {
     setLoading(true);
@@ -23,7 +30,7 @@ export default function FamiliesPage() {
       <div className="page-header">
         <div className="page-header__title">
           <h1>Famílias e Organizações</h1>
-          <p>{families.length} registro(s)</p>
+          <p>{families.length} registro(s){created.length ? ` · ${created.length} proposta(s)` : ''}</p>
         </div>
         <div className="page-header__actions">
           <button className="button button--sm" onClick={() => setView(view === 'cards' ? 'table' : 'cards')}>
@@ -52,9 +59,10 @@ export default function FamiliesPage() {
       </div>
 
       {error && <div className="notification notification--error">{error}</div>}
+      {changesError && <div role="alert" className="notification notification--error">Não foi possível carregar suas propostas: {changesError}</div>}
       {loading ? (
         <div className="loading"><div><div className="spinner" style={{ margin: '0 auto 10px' }} />Carregando...</div></div>
-      ) : families.length === 0 ? (
+      ) : families.length === 0 && created.length === 0 ? (
         <div className="panel">
           <div className="empty-state">
             <h3>Nenhuma família encontrada</h3>
@@ -64,6 +72,19 @@ export default function FamiliesPage() {
         </div>
       ) : view === 'cards' ? (
         <div className="card-grid">
+          {created.map((change) => (
+            <div className="family-card" key={`proposal-${change.id}`}>
+              <div className="tw:flex tw:items-center tw:gap-3">
+                <div className="family-card__logo family-card__logo--empty">{String(change.payload.name || '?').charAt(0).toUpperCase()}</div>
+                <div>
+                  <div className="family-card__name">{change.payload.name || 'Família sem nome'}</div>
+                  <PendingChangeBadge change={change} />
+                </div>
+              </div>
+              {change.payload.territory ? <div className="family-card__meta">{change.payload.territory}</div> : null}
+              {change.status === 'rejected' && change.reason ? <p>Motivo: {change.reason}</p> : null}
+            </div>
+          ))}
           {families.map((family) => (
             <Link to={`/familias/${family.id}`} className="family-card" key={family.id}>
               <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
@@ -78,6 +99,7 @@ export default function FamiliesPage() {
                   <div className="family-card__name">{family.name}</div>
                   <div className="family-card__meta">
                     <StatusBadge value={family.status} />
+                    {pendingFor(changes, family.id).map((change) => <PendingChangeBadge key={change.id} change={change} />)}
                   </div>
                 </div>
               </div>
@@ -105,6 +127,13 @@ export default function FamiliesPage() {
               </tr>
             </thead>
             <tbody>
+              {created.map((change) => (
+                <tr key={`proposal-${change.id}`}>
+                  <td><strong>{change.payload.name || 'Família sem nome'}</strong></td>
+                  <td><PendingChangeBadge change={change} /></td>
+                  <td>—</td><td>—</td><td>—</td><td>{change.payload.territory || '—'}</td>
+                </tr>
+              ))}
               {families.map((family) => (
                 <tr key={family.id}>
                   <td>
@@ -117,7 +146,10 @@ export default function FamiliesPage() {
                       <strong>{family.name}</strong>
                     </Link>
                   </td>
-                  <td><StatusBadge value={family.status} /></td>
+                  <td>
+                    <StatusBadge value={family.status} />
+                    {pendingFor(changes, family.id).map((change) => <PendingChangeBadge key={change.id} change={change} />)}
+                  </td>
                   <td>{family.member_count}</td>
                   <td>{family.relation_count}</td>
                   <td>{family.leader_nickname || '—'}</td>

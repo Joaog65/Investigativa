@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchInvestigations, fetchFamilies } from '../services/api';
 import StatusBadge from '../components/StatusBadge';
+import PendingChangeBadge from '../components/PendingChangeBadge';
+import { useModuleChanges, pendingCreates, pendingFor } from '../hooks/useModuleChanges';
 
 function formatDate(value) {
   if (!value) return '—';
@@ -14,6 +16,8 @@ export default function InvestigationsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ status: '', family: '', search: '', sort: 'status' });
+  const { changes, error: changesError } = useModuleChanges('investigations');
+  const created = pendingCreates(changes, 'investigations');
 
   useEffect(() => {
     fetchFamilies({ status: 'all' }).then(setFamilies).catch(() => {});
@@ -66,9 +70,10 @@ export default function InvestigationsPage() {
       </div>
 
       {error && <div className="notification notification--error">{error}</div>}
+      {changesError && <div role="alert" className="notification notification--error">{changesError}</div>}
       {loading ? (
         <div className="loading"><div><div className="spinner" style={{ margin: '0 auto 10px' }} />Carregando...</div></div>
-      ) : investigations.length === 0 ? (
+      ) : investigations.length === 0 && created.length === 0 ? (
         <div className="panel">
           <div className="empty-state">
             <h3>Nenhuma investigação registrada</h3>
@@ -91,6 +96,14 @@ export default function InvestigationsPage() {
               </tr>
             </thead>
             <tbody>
+              {created.map((change) => (
+                <tr key={`proposal-${change.id}`}>
+                  <td><strong>{change.payload.title || 'Nova investigação'}</strong></td>
+                  <td><PendingChangeBadge change={change} /></td>
+                  <td>{families.find((family) => family.id === Number(change.payload.family_id))?.name || '—'}</td>
+                  <td>—</td><td>—</td><td>—</td><td>—</td>
+                </tr>
+              ))}
               {investigations.map((investigation) => (
                 <tr key={investigation.id}>
                   <td>
@@ -103,7 +116,10 @@ export default function InvestigationsPage() {
                       </div>
                     )}
                   </td>
-                  <td><StatusBadge value={investigation.status} /></td>
+                  <td>
+                    <StatusBadge value={investigation.status} />
+                    {pendingFor(changes, investigation.id).map((change) => <PendingChangeBadge key={change.id} change={change} />)}
+                  </td>
                   <td>
                     {investigation.family_id ? (
                       <Link to={`/familias/${investigation.family_id}`}>{investigation.family_name}</Link>

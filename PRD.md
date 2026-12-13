@@ -447,18 +447,22 @@ attachments *──1 (families | members | relations)  [polimórfico]
 
 ## 9. Sistema de Permissões
 
-**MVP:** modelo simples de dois papéis, em linha com a decisão de equipe pequena com acesso total.
+**Modelo de aprovação:** dois papéis. Administradores aplicam alterações dos dados diretamente; usuários comuns enviam solicitações para decisão administrativa.
 
 | Ação | user | admin |
 |---|---|---|
 | Ver qualquer informação | ✅ | ✅ |
-| Criar/editar registros | ✅ | ✅ |
-| Arquivar/restaurar | ✅ | ✅ |
+| Criar/editar/excluir registros dos módulos | Solicita aprovação | ✅ |
+| Arquivar/restaurar e ações auxiliares | Solicita aprovação | ✅ |
+| Aprovar/recusar solicitações | ❌ | ✅ |
+| Editar perfil próprio, avatar e senha | ✅ | ✅ |
 | Gerenciar usuários | ❌ | ✅ |
 | Configurações/backup | ❌ | ✅ |
 
 - Toda ação registrada em `audit_log` com autoria (RN-09).
-- Rotas de escrita exigem sessão válida; rotas de administração exigem `role = admin`.
+- Rotas de escrita exigem sessão válida; a API impede a gravação direta de dados por usuários comuns. Propostas não alteram registros até a aprovação. O autor vê a pendência ou recusa no módulo e registro de origem (criações aparecem como itens provisórios, sem link para um registro ainda inexistente); a fila de solicitações é exclusiva do administrador, que revisa campos legíveis, valores atuais e propostos e arquivos antes de decidir.
+- Uma solicitação aprovada executa a validação atual, verifica conflitos no registro-alvo e registra a decisão/auditoria. Aprovação repetida ou pelo próprio solicitante não é permitida.
+- Excluir uma família sem vínculos (membros, relações, produtos, veículos, investigações ou anexos) remove o registro; quando há vínculos, arquiva e preserva o histórico. A decisão administrativa é exigida em ambos os casos para usuários comuns.
 - **Evolução futura (fase 3):** papéis Investigador/Visualizador com permissões granulares por módulo, já previsto na coluna `role` e na estrutura do log.
 
 ---

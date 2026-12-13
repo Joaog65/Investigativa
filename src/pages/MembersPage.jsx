@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchMembers, fetchFamilies } from '../services/api';
+import PendingChangeBadge from '../components/PendingChangeBadge';
+import { useModuleChanges, pendingCreates, pendingFor } from '../hooks/useModuleChanges';
 
 export default function MembersPage() {
   const [members, setMembers] = useState([]);
@@ -8,6 +10,8 @@ export default function MembersPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filters, setFilters] = useState({ search: '', family: '', status: '', sort: 'nickname' });
+  const { changes, error: changesError } = useModuleChanges('members');
+  const created = pendingCreates(changes, 'members');
 
   useEffect(() => {
     fetchFamilies({ status: 'all' }).then(setFamilies).catch(() => {});
@@ -53,9 +57,10 @@ export default function MembersPage() {
       </div>
 
       {error && <div className="notification notification--error">{error}</div>}
+      {changesError && <div role="alert" className="notification notification--error">{changesError}</div>}
       {loading ? (
         <div className="loading"><div><div className="spinner" style={{ margin: '0 auto 10px' }} />Carregando...</div></div>
-      ) : members.length === 0 ? (
+      ) : members.length === 0 && created.length === 0 ? (
         <div className="panel">
           <div className="empty-state">
             <h3>Nenhum membro encontrado</h3>
@@ -75,6 +80,12 @@ export default function MembersPage() {
               </tr>
             </thead>
             <tbody>
+              {created.map((change) => (
+                <tr key={`proposal-${change.id}`}>
+                  <td><strong>{change.payload.nickname || 'Novo membro'}</strong><div><PendingChangeBadge change={change} /></div></td>
+                  <td>—</td><td>—</td><td className="mono">{change.payload.server_ids?.join(', ') || '—'}</td>
+                </tr>
+              ))}
               {members.map((member) => (
                 <tr key={member.id}>
                   <td>
@@ -86,6 +97,7 @@ export default function MembersPage() {
                       )}
                       <div>
                         <strong>{member.nickname}</strong>
+                        {pendingFor(changes, member.id).map((change) => <PendingChangeBadge key={change.id} change={change} />)}
                         {member.full_name && <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>{member.full_name}</div>}
                       </div>
                     </Link>

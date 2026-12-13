@@ -46,6 +46,27 @@ const SCHEMA = `
   CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at DESC);
   CREATE INDEX IF NOT EXISTS idx_audit_entity ON audit_log(entity_type, entity_id);
 
+  CREATE TABLE IF NOT EXISTS change_requests (
+    id BIGSERIAL PRIMARY KEY,
+    operation TEXT NOT NULL,
+    params JSONB NOT NULL DEFAULT '{}'::jsonb,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    files JSONB NOT NULL DEFAULT '[]'::jsonb,
+    target_table TEXT,
+    target_id INTEGER,
+    snapshot JSONB,
+    requested_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (status IN ('pending', 'approved', 'rejected')),
+    reason TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    reviewed_at TIMESTAMPTZ
+  );
+  CREATE INDEX IF NOT EXISTS idx_change_requests_status ON change_requests(status, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_change_requests_author ON change_requests(requested_by, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_change_requests_target ON change_requests(target_table, target_id);
+
   CREATE TABLE IF NOT EXISTS roles (
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,

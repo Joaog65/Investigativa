@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  fetchFamily, archiveFamily, restoreFamily,
+  fetchFamily, deleteFamily, restoreFamily,
   fetchProducts, createProduct, updateProduct, deleteProduct, uploadProductPhoto,
   fetchVehicles, createVehicle, updateVehicle, deleteVehicle, uploadVehiclePhoto,
   uploadFamilyPhotos, deleteFamilyPhoto,
@@ -11,6 +11,10 @@ import StatusBadge from '../components/StatusBadge';
 import ConfirmModal from '../components/ConfirmModal';
 import Lightbox from '../components/Lightbox';
 import { useToast } from '../context/ToastContext';
+import { useAuth } from '../context/AuthContext';
+import { useModuleChanges, pendingFor } from '../hooks/useModuleChanges';
+import PendingChangeBadge from '../components/PendingChangeBadge';
+import PendingChangeNotice from '../components/PendingChangeNotice';
 
 const TABS = [
   ['overview', 'Visão geral'],
@@ -48,6 +52,10 @@ export default function FamilyDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { notifyError, notifySuccess } = useToast();
+  const { user } = useAuth();
+  const { changes: familyChanges } = useModuleChanges('families');
+  const { changes: productChanges } = useModuleChanges('products');
+  const { changes: vehicleChanges } = useModuleChanges('vehicles');
 
   const [family, setFamily] = useState(null);
   const [products, setProducts] = useState([]);
@@ -59,7 +67,6 @@ export default function FamilyDetailPage() {
 
   // Arquivamento
   const [archiveOpen, setArchiveOpen] = useState(false);
-  const [archiveReason, setArchiveReason] = useState('');
 
   // Produtos
   const [productModal, setProductModal] = useState(null); // {id?, name, description, category, price_street, price_partner}
@@ -103,8 +110,8 @@ export default function FamilyDetailPage() {
   // ===== Ações =====
   const handleArchive = async () => {
     try {
-      await archiveFamily(id, archiveReason);
-      notifySuccess('Família arquivada.');
+      const result = await deleteFamily(id);
+      notifySuccess(result.archived ? 'Família arquivada.' : 'Família excluída.');
       setArchiveOpen(false);
       navigate('/familias');
     } catch (err) {
@@ -124,6 +131,16 @@ export default function FamilyDetailPage() {
 
   const handleSaveProduct = async () => {
     try {
+      if (productPhoto && user?.role !== 'admin') {
+        const original = products.find((item) => item.id === productModal.id);
+        const fields = ['name', 'description', 'category_id', 'price_street', 'price_partner'];
+        if (!original || fields.some((field) => String(productModal[field] || '') !== String(original[field] || ''))) {
+          notifyError('Solicite o cadastro ou a edição sem foto; após a aprovação, envie a foto separadamente.');
+          return;
+        }
+        await uploadProductPhoto(productModal.id, productPhoto);
+        return;
+      }
       let productId;
       if (productModal.id) {
         await updateProduct(productModal.id, productModal);
@@ -155,6 +172,16 @@ export default function FamilyDetailPage() {
 
   const handleSaveVehicle = async () => {
     try {
+      if (vehiclePhoto && user?.role !== 'admin') {
+        const original = vehicles.find((item) => item.id === vehicleModal.id);
+        const fields = ['plate', 'owner_member_id'];
+        if (!original || fields.some((field) => String(vehicleModal[field] || '') !== String(original[field] || ''))) {
+          notifyError('Solicite o cadastro ou a edição sem foto; após a aprovação, envie a foto separadamente.');
+          return;
+        }
+        await uploadVehiclePhoto(vehicleModal.id, vehiclePhoto);
+        return;
+      }
       let vehicleId;
       if (vehicleModal.id) {
         await updateVehicle(vehicleModal.id, vehicleModal);
@@ -411,8 +438,17 @@ export default function FamilyDetailPage() {
           </button>
         )}
       </div>
-      {products.length ? (
+      {products.length || productChanges.some((change) => change.operation === 'POST /products/' && Number(change.payload.family_id) === Number(id)) ? (
         <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
+          {productChanges.filter((change) => change.operation === 'POST /products/' && Number(change.payload.family_id) === Number(id)).map((change) => (
+            <div className="product-card" key={`proposal-${change.id}`}>
+              <div className="product-card__body">
+                <div className="product-card__name">{change.payload.name || 'Novo produto'}</div>
+                <PendingChangeBadge change={change} />
+                {change.status === 'rejected' && change.reason ? <p>Motivo: {change.reason}</p> : null}
+              </div>
+            </div>
+          ))}
           {products.map((product) => (
             <div className="product-card" key={product.id}>
               <div
@@ -423,6 +459,9 @@ export default function FamilyDetailPage() {
               </div>
               <div className="product-card__body">
                 <div className="product-card__name">{product.name}</div>
+                {pendingFor(productChanges.filter((change) => !change.operation.includes('/categories/')), product.id).map((change) =>
+                  <PendingChangeBadge key={change.id} change={change} />
+                )}
                 {product.price_street && <div className="product-card__price">Pista: R$ {product.price_street}</div>}
                 {product.price_partner && (
                   <div className="product-card__price" style={{ color: 'var(--text-secondary)', fontSize: 13 }}>
@@ -442,6 +481,7 @@ export default function FamilyDetailPage() {
                         name: product.name,
                         description: product.description || '',
                         category: product.category || '',
+                        category_id: product.category_id || '',
                         price_street: product.price_street || '',
                         price_partner: product.price_partner || '',
                       });
@@ -499,6 +539,7 @@ export default function FamilyDetailPage() {
                               name: product.name,
                               description: product.description || '',
                               category: product.category || '',
+                              category_id: product.category_id || '',
                               price_street: product.price_street || '',
                               price_partner: product.price_partner || '',
                             });
@@ -539,8 +580,17 @@ export default function FamilyDetailPage() {
           </button>
         )}
       </div>
-      {vehicles.length ? (
+      {vehicles.length || vehicleChanges.some((change) => change.operation === 'POST /vehicles/' && Number(change.payload.family_id) === Number(id)) ? (
         <div className="card-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))' }}>
+          {vehicleChanges.filter((change) => change.operation === 'POST /vehicles/' && Number(change.payload.family_id) === Number(id)).map((change) => (
+            <div className="product-card" key={`proposal-${change.id}`}>
+              <div className="product-card__body">
+                <strong>{change.payload.plate || 'Novo carro'}</strong>
+                <PendingChangeBadge change={change} />
+                {change.status === 'rejected' && change.reason ? <p>Motivo: {change.reason}</p> : null}
+              </div>
+            </div>
+          ))}
           {vehicles.map((vehicle) => (
             <div className="product-card" key={vehicle.id}>
               <div
@@ -551,6 +601,7 @@ export default function FamilyDetailPage() {
               </div>
               <div className="product-card__body">
                 <div className="product-card__name mono">{vehicle.plate}</div>
+                {pendingFor(vehicleChanges, vehicle.id).map((change) => <PendingChangeBadge key={change.id} change={change} />)}
                 <div className="product-card__meta">
                   Dono:{' '}
                   {vehicle.owner_member_id ? (
@@ -795,12 +846,19 @@ export default function FamilyDetailPage() {
           {!isArchived && (
             <>
               <Link to={`/familias/${id}/editar`} className="button">Editar</Link>
-              <button className="button button--danger" onClick={() => setArchiveOpen(true)}>Arquivar</button>
+              <button className="button button--danger" onClick={() => setArchiveOpen(true)}>Excluir</button>
             </>
           )}
           {isArchived && <button className="button button--primary" onClick={handleRestore}>Restaurar</button>}
         </div>
       </div>
+      <PendingChangeNotice
+        changes={familyChanges.filter((change) =>
+          Number(change.params?.id) === Number(id) ||
+          family.attachments.some((attachment) => attachment.id === Number(change.params?.attachmentId))
+        )}
+        label="Mudança nesta família"
+      />
 
       {isArchived && (
         <div className="notification notification--warning">
@@ -827,21 +885,17 @@ export default function FamilyDetailPage() {
 
       <ConfirmModal
         open={archiveOpen}
-        title="Arquivar família"
+        title="Excluir família"
         message={
           <>
             <p>
-              A família <strong>{family.name}</strong> será arquivada: sairá das listagens e métricas, seus vínculos
-              ativos e relações vigentes serão <strong>encerrados automaticamente</strong>. Nada será apagado —
-              será possível restaurar pelo Arquivo.
+              A família <strong>{family.name}</strong> será excluída definitivamente se não tiver registros
+              relacionados. Caso tenha, será arquivada: sairá das listagens, vínculos ativos e relações
+              vigentes serão encerrados e será possível restaurar pelo Arquivo.
             </p>
-            <div className="form-field">
-              <label>Motivo (opcional)</label>
-              <input value={archiveReason} onChange={(event) => setArchiveReason(event.target.value)} />
-            </div>
           </>
         }
-        confirmLabel="Arquivar"
+        confirmLabel="Excluir"
         onConfirm={handleArchive}
         onCancel={() => setArchiveOpen(false)}
       />

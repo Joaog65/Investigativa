@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { fetchRoles, createRole, updateRole, reorderRoles, archiveRole, restoreRole } from '../services/api';
 import ConfirmModal from '../components/ConfirmModal';
 import { useToast } from '../context/ToastContext';
+import PendingChangeBadge from '../components/PendingChangeBadge';
+import { useModuleChanges, pendingCreates, pendingFor } from '../hooks/useModuleChanges';
 
 export default function RolesPage() {
   const { notifyError, notifySuccess } = useToast();
@@ -11,6 +13,8 @@ export default function RolesPage() {
   const [editTarget, setEditTarget] = useState(null);
   const [editForm, setEditForm] = useState({ name: '', description: '' });
   const [archiveTarget, setArchiveTarget] = useState(null);
+  const { changes, error: changesError } = useModuleChanges('roles');
+  const created = pendingCreates(changes, 'roles');
 
   const load = () => {
     fetchRoles().then(setData).catch((err) => setError(err.message));
@@ -88,17 +92,25 @@ export default function RolesPage() {
           <p>A ordem define a posição na hierarquia (topo → base)</p>
         </div>
       </div>
+      {changesError && <div role="alert" className="notification notification--error">{changesError}</div>}
 
       <div className="detail-grid">
         <div className="detail-stack">
-          <div className="panel">
-            <div className="panel__title">Cargos ativos ({data.active.length})</div>
-            {data.active.map((role, index) => (
+            <div className="panel">
+              <div className="panel__title">Cargos ativos ({data.active.length})</div>
+              {created.map((change) => (
+                <div className="relation-row" key={`proposal-${change.id}`}>
+                  <div style={{ flex: 1 }}><strong>{change.payload.name || 'Novo cargo'}</strong></div>
+                  <PendingChangeBadge change={change} />
+                </div>
+              ))}
+              {data.active.map((role, index) => (
               <div className="relation-row" key={role.id}>
                 <span className="mono" style={{ width: 28 }}>{role.level}</span>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 600 }}>{role.name}</div>
-                  {role.description && <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>{role.description}</div>}
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 600 }}>{role.name}</div>
+                    {role.description && <div style={{ color: 'var(--text-muted)', fontSize: 12 }}>{role.description}</div>}
+                    {pendingFor(changes, role.id).map((change) => <PendingChangeBadge key={change.id} change={change} />)}
                 </div>
                 <span className="mono">{role.active_usage} em uso</span>
                 <button className="button button--ghost button--sm" onClick={() => move(index, -1)} disabled={index === 0}>▲</button>
@@ -123,6 +135,7 @@ export default function RolesPage() {
               {data.archived.map((role) => (
                 <div className="relation-row" key={role.id}>
                   <div style={{ flex: 1 }}>{role.name}</div>
+                  {pendingFor(changes, role.id).map((change) => <PendingChangeBadge key={change.id} change={change} />)}
                   <button className="button button--sm" onClick={() => handleRestore(role.id)}>Restaurar</button>
                 </div>
               ))}

@@ -2,13 +2,25 @@ import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Avatar } from './Sidebar';
 import { useAuth } from '../context/AuthContext';
-import { Menu, Search } from 'lucide-react';
+import { LogOut, Menu, Search } from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
+import { Button } from './ui/button';
+import { logout } from '../services/api';
 
 export default function Topbar({ onMenuClick }) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      signOut();
+      navigate('/login');
+    } catch {
+      // Não encerrar a sessão local se a API não confirmou o logout.
+    }
+  };
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -35,6 +47,9 @@ export default function Topbar({ onMenuClick }) {
 
       <div className="topbar__spacer" />
       <ThemeToggle />
+      <Button type="button" variant="ghost" size="icon" onClick={handleLogout} aria-label="Sair da sessão" title="Sair da sessão">
+        <LogOut aria-hidden="true" />
+      </Button>
       <Link to="/perfil" className="topbar__avatar" title="Meu perfil">
         <span className="topbar__user-name">{user?.nickname || user?.display_name}</span>
         <Avatar user={user} size="sm" />
